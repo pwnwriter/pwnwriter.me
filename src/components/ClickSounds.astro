@@ -1,10 +1,19 @@
 <script>
-import {playUiSound,unlockUiSounds} from '~/lib/ui-sounds';
+import {playUiClick,playUiSound,unlockUiSounds} from '~/lib/ui-sounds';
 const unlock=(event:Event)=>{if(event.isTrusted)unlockUiSounds();};
 document.addEventListener('pointerdown',unlock,{capture:true});
 document.addEventListener('keydown',unlock,{capture:true});
+let down:{x:number;y:number}|undefined;
+document.addEventListener('pointerdown',event=>{
+ if(event.isPrimary)down={x:event.clientX,y:event.clientY};
+},{capture:true,passive:true});
 document.addEventListener('click',event=>{
- if(event.isTrusted&&event.composedPath().some(node=>node instanceof Element&&node.matches('a,button,summary')))playUiSound('tap');
+ if(!event.isTrusted)return;
+ const control=event.composedPath().find((node):node is Element=>node instanceof Element&&node.matches('a[href],button,summary,.collage-piece'));
+ if(!control||control.matches(':disabled,[aria-disabled="true"]'))return;
+ if(down&&event.detail>0&&control.matches('.collage-piece')&&Math.hypot(event.clientX-down.x,event.clientY-down.y)>=5)return;
+ const expanded=control.getAttribute('aria-expanded');
+ playUiClick(control.matches('.shelf-controls button,[data-cube-palette]')?'step':expanded==='true'?'close':expanded==='false'?'open':'tap');
 },{capture:true});
 let hovered:Element|null=null;
 let hoverTimer:ReturnType<typeof setTimeout>|undefined;

@@ -58,6 +58,19 @@
     content: "";
   }
 
+  .wallet-pocket::before {
+    position: absolute;
+    inset: -1px;
+    border: 1px solid #b5e6ffdb;
+    border-radius: inherit;
+    box-shadow: inset 0 0 10px #8bcfff47, 0 0 12px #58a7ee9e, 0 4px 20px #6876ed59;
+    opacity: 0;
+    transition: opacity 230ms var(--ease-out);
+    content: "";
+  }
+
+  :global(.wallet-toggle[aria-expanded="true"]) .wallet-pocket::before { opacity: .8; }
+
   .wallet-wordmark {
     color: #e3e3e3;
     font: 600 .8125rem/1 var(--font-sans);

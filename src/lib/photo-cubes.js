@@ -3,6 +3,7 @@ import {
   OrthographicCamera, Raycaster, Scene, SRGBColorSpace, Vector2, WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { playUiClick } from "./ui-sounds";
 
 const placements = [
   [-.89, .77, .05], [.89, .9, -.1], [-.89, -.68, .05], [.89, -.55, -.1],
@@ -75,7 +76,10 @@ export function mountPhotoCubes(widget) {
   }
   canvas.addEventListener("click", (event) => {
     const index = pick(event);
-    if (index !== undefined) photos[index].closest("a")?.click();
+    if (index !== undefined) {
+      if (event.isTrusted) playUiClick("open");
+      photos[index].closest("a")?.click();
+    }
   });
   canvas.addEventListener("pointermove", (event) => {
     if (event.pointerType === "mouse") canvas.style.cursor = pick(event) === undefined ? "" : "pointer";

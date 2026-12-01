@@ -10,10 +10,8 @@ type DeskObject = {
   wide: Placement;
   narrow: Placement;
   angle: number;
-  description: string;
-  link?: { href: string; label: string };
 } & (
-  | { asset: string; size: [width: number, height: number] }
+  | { asset: string; size: [width: number, height: number]; cutout?: "chromatic" }
   | { asset?: never; size?: never }
 );
 
@@ -25,16 +23,12 @@ const objects: DeskObject[] = [
     wide: [11, 17, 20],
     narrow: [4, 11, 25],
     angle: -8,
-    description: "I use NixOS and have been packaging software for nixpkgs since 2023.",
-    link: { href: "/notes/tags/nix", label: "Nix notes" },
   },
   {
     name: "Rex workspace",
     wide: [37.5, 4, 25],
     narrow: [33, 3.5, 34],
     angle: -2,
-    description: "Hardware and Nix setup across the machines I use in Rex.",
-    link: { href: "/work", label: "See my work" },
   },
   {
     name: "Controller",
@@ -43,7 +37,6 @@ const objects: DeskObject[] = [
     wide: [74, 39, 20],
     narrow: [73, 35, 24],
     angle: 8,
-    description: "A black gamepad with cream controls and a red accent.",
   },
   {
     name: "Toyota Supra",
@@ -52,16 +45,14 @@ const objects: DeskObject[] = [
     wide: [66, 14, 18],
     narrow: [70, 11, 25],
     angle: 5,
-    description: "A silver Mk IV Toyota Supra from the rear, with four round taillights and a tall carbon-fiber wing.",
   },
   {
-    name: "Rex",
-    asset: "/images/desk/rex-terminal.webp",
-    size: [473, 402],
-    wide: [9.5, 60, 16],
-    narrow: [3, 36, 23],
-    angle: -10,
-    description: "Rex, imagined as a pocket terminal with a green display and one lilac key.",
+    name: "Apple AirPods",
+    asset: "/images/desk/airpods.webp",
+    size: [360, 240],
+    wide: [9.5, 60, 18],
+    narrow: [3, 36, 25],
+    angle: -8,
   },
   {
     name: "Rust",
@@ -70,8 +61,6 @@ const objects: DeskObject[] = [
     wide: [44.5, 81.5, 10],
     narrow: [34.5, 82, 15],
     angle: -9,
-    description: "I wrote haylxon, my screenshot CLI, in Rust.",
-    link: { href: "/notes/tags/rust", label: "Rust notes" },
   },
   {
     name: "Nix logo",
@@ -80,8 +69,6 @@ const objects: DeskObject[] = [
     wide: [28, 77, 9.5],
     narrow: [11.5, 65, 15],
     angle: -8,
-    description: "The Nix snowflake.",
-    link: { href: "/notes/tags/nix", label: "Nix notes" },
   },
   {
     name: "Zig",
@@ -90,17 +77,15 @@ const objects: DeskObject[] = [
     wide: [62, 81, 9.5],
     narrow: [55, 82, 15],
     angle: 9,
-    description: "Zig is a systems programming language and toolchain.",
-    link: { href: "https://ziglang.org/", label: "Zig website" },
   },
   {
-    name: "Handheld",
-    asset: "/images/desk/handheld.webp",
-    size: [346, 471],
-    wide: [75, 67, 11],
-    narrow: [76, 61, 17],
+    name: "ModRetro Chromatic",
+    asset: "/images/desk/modretro-chromatic.webp",
+    size: [382, 424],
+    cutout: "chromatic",
+    wide: [76, 64, 10],
+    narrow: [78, 59, 15],
     angle: 7,
-    description: "An imagined retro handheld with a pixel mountain game on its screen.",
   },
 ];
 
@@ -109,7 +94,7 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
 ---
 
 <section class:list={["collage", { "collage-embedded": embedded }]} aria-label="Desk objects">
-  <p id="collage-help" class="sr-only">Drag an object to rearrange it. Use arrow keys to move a focused object and Enter to open it.</p>
+  <p id="collage-help" class="sr-only">Drag an object or use the arrow keys to move a focused object.</p>
   <div class="desk-stage" data-wallet="closed">
     <button class="wallet-toggle" type="button" aria-controls="desk-objects" aria-expanded="false" aria-label="Open pwnware wallet" title="Open pwnware wallet" hidden>
       <span class="wallet-face"><DeskWallet /></span>
@@ -118,35 +103,31 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
       {objects.map((object, index) => {
         const src = object.asset;
         return (
-          <a
+          <span
             class="collage-piece"
-            href={src ?? object.link?.href}
-            draggable="false"
+            role="img"
             aria-label={object.name}
-            data-description={object.description}
-            data-workspace={!src || undefined}
-            data-link={object.link?.href}
-            data-link-label={object.link?.label}
             data-no-story
             style={`${placement(object.wide)};${placement(object.narrow, "-small")};--angle:${object.angle}deg;--layer:${index + 1}`}
           >
             <span class="piece-deal">
               {src ? (
-                <img
-                  class="piece-face"
-                  src={src}
-                  alt=""
-                  width={object.size?.[0]}
-                  height={object.size?.[1]}
-                  draggable="false"
-                  loading="lazy"
-                  decoding="async"
-                />
+                <span class:list={["piece-face", object.cutout]}>
+                  <img
+                    src={src}
+                    alt=""
+                    width={object.size?.[0]}
+                    height={object.size?.[1]}
+                    draggable="false"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
               ) : (
                 <span class="piece-face"><DeskWorkspace /></span>
               )}
             </span>
-          </a>
+          </span>
         );
       })}
     </div>
@@ -156,32 +137,13 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
       </svg>
     </button>
   </div>
-  <dialog class="desk-dialog" aria-labelledby="desk-title" aria-describedby="desk-description">
-    <header class="desk-header">
-      <img class="desk-app-icon" src="/images/logos/rex.webp" width="24" height="24" alt="" data-no-story />
-      <h2 id="desk-title" tabindex="-1" autofocus></h2>
-      <form method="dialog">
-        <button type="submit" aria-label="Close object details" title="Close">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
-      </form>
-    </header>
-    <div class="desk-workspace" hidden><DeskWorkspace expanded /></div>
-    <div class="desk-details">
-      <img class="desk-object" alt="" data-no-story />
-      <p id="desk-description"></p>
-      <a class="desk-link" hidden></a>
-    </div>
-  </dialog>
 </section>
 
 <script>
   type Point = { x: number; y: number };
   type Bounds = { left: number; right: number; top: number; bottom: number };
   type Drag = {
-    piece: HTMLAnchorElement;
+    piece: HTMLElement;
     pointerId: number;
     start: Point;
     origin: Point;
@@ -193,16 +155,10 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
   const board = stage.querySelector<HTMLElement>(".collage-board")!;
   const wallet = stage.querySelector<HTMLButtonElement>(".wallet-toggle")!;
   const reset = stage.querySelector<HTMLButtonElement>(".wallet-reset")!;
-  const pieces = [...board.querySelectorAll<HTMLAnchorElement>(".collage-piece")];
+  const pieces = [...board.querySelectorAll<HTMLElement>(".collage-piece")];
   const layers = pieces.map((piece) => piece.style.getPropertyValue("--layer"));
-  const dialog = document.querySelector<HTMLDialogElement>(".desk-dialog")!;
-  const dialogTitle = dialog.querySelector<HTMLElement>("#desk-title")!;
-  const dialogDescription = dialog.querySelector<HTMLElement>("#desk-description")!;
-  const dialogImage = dialog.querySelector<HTMLImageElement>(".desk-object")!;
-  const dialogWorkspace = dialog.querySelector<HTMLElement>(".desk-workspace")!;
-  const dialogLink = dialog.querySelector<HTMLAnchorElement>(".desk-link")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const positions = new Map<HTMLAnchorElement, Point>();
+  const positions = new Map<HTMLElement, Point>();
   const zero = { x: 0, y: 0 };
   const keyboardSteps: Record<string, Point> = {
     ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
@@ -211,16 +167,16 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
   let drag: Drag | undefined;
   let stacked = pieces.length;
 
-  function place(piece: HTMLAnchorElement, point: Point) {
+  function place(piece: HTMLElement, point: Point) {
     positions.set(piece, point);
     piece.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
   }
 
-  function bringForward(piece: HTMLAnchorElement) {
+  function bringForward(piece: HTMLElement) {
     piece.style.setProperty("--layer", String(++stacked));
   }
 
-  function getBounds(piece: HTMLAnchorElement, origin: Point): Bounds {
+  function getBounds(piece: HTMLElement, origin: Point): Bounds {
     const area = board.getBoundingClientRect();
     const rect = piece.getBoundingClientRect();
     return {
@@ -288,28 +244,9 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
   });
 
   for (const piece of pieces) {
-    let suppressClick = false;
-    piece.setAttribute("aria-haspopup", "dialog");
-
-    piece.addEventListener("click", (event) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      dialogTitle.textContent = piece.getAttribute("aria-label");
-      dialogDescription.textContent = piece.dataset.description ?? "";
-      const workspace = piece.hasAttribute("data-workspace");
-      dialog.toggleAttribute("data-workspace-open", workspace);
-      dialogWorkspace.hidden = !workspace;
-      if (!workspace) dialogImage.src = piece.href;
-      const link = piece.dataset.link;
-      dialogLink.hidden = !link;
-      dialogLink.textContent = piece.dataset.linkLabel ?? "";
-      if (link) dialogLink.href = link;
-      else dialogLink.removeAttribute("href");
-      dialog.showModal();
-    });
+    piece.tabIndex = 0;
 
     piece.addEventListener("pointerdown", (event) => {
-      suppressClick = false;
       if (drag || !event.isPrimary || event.button !== 0 ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
@@ -333,7 +270,6 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
       if (!drag.moved) {
         if (Math.hypot(x, y) < 5) return;
         drag.moved = true;
-        suppressClick = true;
         bringForward(piece);
         piece.classList.add("is-held");
         piece.setPointerCapture(event.pointerId);
@@ -357,12 +293,6 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
     piece.addEventListener("pointerleave", (event) => {
       if (!drag?.moved) finish(event);
     });
-    piece.addEventListener("click", (event) => {
-      if (!suppressClick || event.detail === 0) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      suppressClick = false;
-    }, { capture: true });
     piece.addEventListener("keydown", (event) => {
       const direction = keyboardSteps[event.key];
       if (!direction || drag || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -476,6 +406,35 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
     transition: rotate 200ms var(--ease-out), transform 160ms var(--ease-out);
   }
 
+  .piece-face > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Frame the handheld without displaying the screenshot's checkerboard. */
+  .chromatic {
+    position: relative;
+    aspect-ratio: 413 / 711;
+  }
+
+  .chromatic > img {
+    position: absolute;
+    width: calc(764 / 413 * 100%);
+    max-width: none;
+    top: calc(-64 / 711 * 100%);
+    left: calc(-127 / 413 * 100%);
+    clip-path: polygon(
+      17.02% 10.50%, 17.28% 9.32%, 18.06% 8.61%, 19.37% 8.25%,
+      28.40% 8.25%, 28.93% 7.67%, 30.24% 7.67%, 30.76% 8.25%,
+      66.75% 8.25%, 68.06% 8.49%, 68.98% 9.20%, 69.50% 10.38%,
+      69.76% 29.95%, 70.42% 32.08%, 70.55% 36.67%, 70.03% 38.56%,
+      69.90% 84.08%, 69.37% 86.79%, 67.93% 88.68%, 66.23% 90.09%,
+      63.48% 90.92%, 19.37% 90.92%, 18.06% 90.57%, 17.28% 89.98%,
+      17.02% 88.80%
+    );
+  }
+
   :global([data-theme="dark"]) .piece-face {
     filter: drop-shadow(0 8px 8px #0008);
   }
@@ -546,99 +505,9 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
 
   .wallet-reset:active::before { background: var(--b-high); }
 
-  .desk-dialog {
-    width: min(calc(100% - 2rem), 22rem);
-    max-height: calc(100dvh - 1.5rem);
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--f-high);
-    box-shadow: 0 12px 32px var(--shadow);
-    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
-  }
-
-  .desk-dialog::backdrop { background: var(--backdrop); }
-
-  .desk-dialog[data-workspace-open] {
-    width: min(calc(100% - 1.5rem), 36rem);
-  }
-
-  .desk-dialog[data-workspace-open] .desk-details { display: none; }
-
-  @starting-style {
-    .desk-dialog[open] { opacity: 0; transform: scale(.96); }
-  }
-
-  .desk-header {
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    gap: .55rem;
-    padding: .35rem .75rem;
-  }
-
-  [data-workspace-open] .desk-header {
-    min-height: 2.75rem;
-    padding-block: 0;
-    border-bottom: 1px solid var(--line);
-    background: var(--b-low);
-  }
-
-  .desk-app-icon {
-    display: none;
-    flex: none;
-    border-radius: 24%;
-  }
-
-  [data-workspace-open] .desk-app-icon { display: block; width: 20px; height: 20px; }
-  .desk-header form { margin-left: auto; }
-
-  .desk-header button {
-    display: grid;
-    width: 36px;
-    height: 36px;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: var(--b-med);
-  }
-
-  [data-workspace-open] .desk-header button {
-    background: transparent;
-    color: var(--f-low);
-  }
-
-  [data-workspace-open] .desk-header button:active { background: var(--b-high); }
-
-  [data-workspace-open] .desk-header button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  .desk-object {
-    width: auto;
-    max-width: min(100%, 10rem);
-    height: 8rem;
-    object-fit: contain;
-    margin: .25rem auto .75rem;
-  }
-
-  .desk-header h2 { margin: 0; font-size: .9375rem; font-weight: 600; }
-  .desk-header h2:focus { outline: none; }
-  .desk-details { padding: 0 1.2rem 1.2rem; }
-  .desk-details p { margin: 0; color: var(--f-low); font-size: .9375rem; }
-  .desk-link { display: inline-block; margin-top: .7rem; color: var(--accent); font-size: .875rem; }
-
   @media (hover: hover) and (pointer: fine) {
     .collage-piece:not(.is-held):hover .piece-face { transform: translateY(-3px); }
     .wallet-reset:hover::before { background: var(--b-high); }
-    [data-workspace-open] .desk-header button:hover:not(:active) { background: var(--b-med); }
-  }
-
-  @media (pointer: coarse) {
-    [data-workspace-open] .desk-header button { width: 44px; height: 44px; }
   }
 
   @media (max-width: 600px) {
@@ -681,6 +550,26 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
     .desk-stage[data-wallet="closed"] { height: auto; }
     [data-wallet="closed"] .collage-board { position: relative; inset: auto; visibility: visible; pointer-events: auto; }
     [data-wallet="closed"] .piece-deal { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-wallet="open"] .piece-face {
+      animation: desk-drift 3.6s ease-in-out calc(var(--deal-duration) + var(--drift-delay, 0ms));
+    }
+
+    .collage-piece:nth-child(3n + 2) .piece-face { --drift-delay: 120ms; }
+    .collage-piece:nth-child(3n) .piece-face { --drift-delay: 240ms; }
+
+    .collage-piece:is(.is-held, :active, :focus-visible) .piece-face {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes desk-drift {
+    0%, 100% { translate: 0 0; }
+    23% { translate: 0 -3px; }
+    49% { translate: 0 1px; }
+    73% { translate: 0 -1px; }
   }
 
   @media (prefers-reduced-motion: reduce) {

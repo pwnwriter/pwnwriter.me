@@ -13,6 +13,7 @@ export type Recognition = {
   photo?: { src: string; alt: string; focus?: string }; // a photo, cropped to fill
   featured?: boolean;
   video?: { src: string; poster: string };
+  previewSize?: [width: number, height: number];
 };
 
 export const recognition: Recognition[] = [
@@ -23,6 +24,7 @@ export const recognition: Recognition[] = [
     result: "letter of appreciation",
     note: "from the university's ciso, for vulnerabilities reported through their bug bounty program.",
     href: "/images/recognition/drexel-letter.png",
+    previewSize: [1400, 1373],
     image: {
       src: "/images/recognition/drexel-letter.png",
       alt: "letter of appreciation from Drexel University Information Technology",
@@ -34,6 +36,7 @@ export const recognition: Recognition[] = [
     where: "Towson University",
     year: 2026,
     photo: { src: "/images/recognition/cyber-showdown.jpg", alt: "at the Maryland Air Cyber Showdown" },
+    previewSize: [1350, 1800],
     result: "1st place",
     note: "team TU-2026-Team-08, 20,951 points. every flag came out of a pure nix shell.",
     href: "/notes/notes-cyber-showdown-nix",
@@ -42,6 +45,7 @@ export const recognition: Recognition[] = [
   {
     title: "BMore.Casa · HopHacks",
     href: "https://devpost.com/software/bmore-casa",
+    previewSize: [768, 1024],
     video: { src: "/projects/bmore-casa/demo.mp4", poster: "/images/recognition/hophacks-award.jpeg" },
     where: "Johns Hopkins University",
     year: 2026,
@@ -54,6 +58,7 @@ export const recognition: Recognition[] = [
     where: "Las Vegas",
     year: 2026,
     photo: { src: "/images/recognition/blackhat.jpg", alt: "at Black Hat USA" },
+    previewSize: [1350, 1800],
     result: "scholarship",
     note: "got into the room on a scholarship.",
     href: "/syndications/summer-scholarships",
@@ -61,6 +66,7 @@ export const recognition: Recognition[] = [
   },
   {
     title: "InventoryAI · MorganHacks",
+    previewSize: [1440, 810],
     video: { src: "/projects/inventoryai/demo.mp4", poster: "/projects/inventoryai/cover.jpg" },
     where: "Morgan State University",
     year: 2026,

@@ -1,0 +1,192 @@
+---
+import type { Project } from "~/data/projects";
+
+interface Props {
+  project: Project;
+  categoryLabel: string;
+  priority?: boolean;
+}
+
+const { project, categoryLabel, priority = false } = Astro.props;
+const cover = project.cover ?? project.media[0];
+const image = cover?.kind === "video" ? cover.poster : cover?.src;
+const media = project.media.filter((item) => item.src !== cover?.src && item.src !== image);
+const status = project.archived ? "Archived" : project.status;
+---
+
+<article class="project" id={project.slug} data-project-category={project.category} data-no-story>
+  <div class="project-cover">
+    {cover?.kind === "video" ? (
+      <video class="project-preview" controls playsinline preload="none" poster={image} aria-label={`${project.name} demo`}>
+        <source src={cover.src} type="video/mp4" />
+      </video>
+      <button class="project-play" type="button" aria-label={`Play ${project.name} demo`} hidden>
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7 4v12l9-6z" /></svg>
+      </button>
+    ) : image ? (
+      <img src={image} alt={cover?.alt ?? project.name} loading={priority ? "eager" : "lazy"} decoding="async" />
+    ) : (
+      <span class="project-cover-name">{project.name}</span>
+    )}
+  </div>
+  <details name="work-project">
+    <summary aria-labelledby={`project-name-${project.slug}`}>
+      <h3 id={`project-name-${project.slug}`}>{project.name}</h3>
+      <span class="project-description">{project.tagline ?? project.summary}</span>
+      <span class="project-expand" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+      </span>
+    </summary>
+
+    <div class="project-body">
+      <p class="project-meta">
+        <span>{categoryLabel}</span>
+        {project.year && <span>{project.year}</span>}
+        {status && <span class:list={["project-status", { live: status === "live" }]}>{status}</span>}
+      </p>
+      {project.origin && <p>{project.origin}</p>}
+      <p>{project.blurb}</p>
+      {project.highlights && project.highlights.length > 0 && (
+        <ul class="project-highlights">
+          {project.highlights.map((point) => <li>{point}</li>)}
+        </ul>
+      )}
+      {project.tech.length > 0 && (
+        <ul class="project-tech" aria-label="Technologies">
+          {project.tech.map((technology) => <li>{technology}</li>)}
+        </ul>
+      )}
+      {(project.repo || project.demo || project.readMore || project.reddit) && (
+        <div class="project-links">
+          {project.demo && <a href={project.demo}>Visit <span aria-hidden="true">&#8599;</span></a>}
+          {project.repo && <a href={project.repo}>Source <span aria-hidden="true">&#8599;</span></a>}
+          {project.readMore && <a href={project.readMore}>Write-up <span aria-hidden="true">&#8594;</span></a>}
+          {project.reddit && <a href={project.reddit}>Discussion <span aria-hidden="true">&#8599;</span></a>}
+        </div>
+      )}
+      {media.map((item) => item.kind === "video" ? (
+        <video class="project-example" controls playsinline preload="none" poster={item.poster} aria-label={item.alt ?? `${project.name} demo`}>
+          <source src={item.src} type="video/mp4" />
+        </video>
+      ) : item.src !== image && (
+        <img class="project-example" src={item.src} alt={item.alt ?? project.name} loading="lazy" decoding="async" />
+      ))}
+    </div>
+  </details>
+</article>
+
+<style>
+  .project { min-width: 0; }
+  summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 7px;
+    margin-top: 6px;
+    padding: 6px 0;
+    border-radius: 4px;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .project-cover {
+    position: relative;
+    display: grid;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--b-med);
+  }
+  .project-cover :is(img, video) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .project-cover-name { color: var(--f-low); font-weight: 600; }
+  .project-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    justify-items: end;
+    align-items: end;
+    padding: 10px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--f-low);
+    cursor: pointer;
+  }
+  .project-play svg {
+    padding: 5px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface);
+    opacity: .83;
+  }
+  .project-play:focus-visible { outline-offset: -3px; }
+  .project-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    color: var(--f-mute);
+    font-size: .75rem;
+    line-height: 1.35;
+  }
+  .project-meta > span:first-child { color: var(--f-low); font-weight: 600; }
+  .project-status { text-transform: capitalize; }
+  .project-status.live::before {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: #43977d;
+    vertical-align: .08em;
+    content: "";
+  }
+  h3 { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.35; }
+  .project-description { color: var(--f-mute); font-size: .8125rem; line-height: 1.45; }
+  .project-expand {
+    display: inline-flex;
+    align-self: center;
+    color: var(--f-mute);
+  }
+  .project-expand svg { transition: rotate 180ms var(--ease-out); }
+  details[open] .project-expand svg { rotate: 180deg; }
+  .project-body { padding: 8px 0 18px; color: var(--f-low); font-size: .9rem; }
+  .project-body p { margin: 0 0 10px; }
+  .project-highlights { margin: 12px 0; padding-left: 1.2em; }
+  .project-tech, .project-links { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-block: 14px; }
+  .project-tech { list-style: none; padding: 0; }
+  .project-tech li { border-radius: 5px; background: var(--b-med); padding: 2px 7px; font-size: .75rem; }
+  .project-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    gap: 6px;
+    color: var(--f-high);
+    text-underline-offset: 3px;
+  }
+  .project-example {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    border-radius: 8px;
+    background: var(--b-med);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .project-play svg { opacity: 0; transition: opacity 140ms ease; }
+    .project-play:is(:hover, :focus-visible) svg { opacity: 1; }
+    summary:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] .project-body { animation: project-reveal 200ms var(--ease-out); }
+  }
+  @keyframes project-reveal { from { opacity: 0; } }
+</style>

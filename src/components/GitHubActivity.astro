@@ -1,0 +1,92 @@
+---
+import { githubActivity } from "~/data/github-activity";
+
+const days = await githubActivity();
+const first = days[0];
+const last = days.at(-1);
+const year = first?.date.slice(0, 4);
+const total = days.reduce((sum, { count }) => sum + count, 0);
+const number = new Intl.NumberFormat("en-US");
+const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+const date = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+const weekStart = first ? new Date(first.date).getUTCDay() : 0;
+const weeks = Array.from({ length: Math.ceil((weekStart + days.length) / 7) }, (_, week) =>
+  Array.from({ length: 7 }, (_, day) => days[week * 7 + day - weekStart]),
+);
+---
+
+<figure class="github-activity">
+  <figcaption>
+    <a href="https://github.com/pwnwriter">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3" /></svg>
+      pwnwriter <span aria-hidden="true">&#8599;</span>
+    </a>
+    <span>{year ? `${number.format(total)} contributions in ${year}` : "GitHub activity"}</span>
+  </figcaption>
+  {first && last && (
+    <>
+      <div class="calendar-scroll" tabindex="0" role="region" aria-label="GitHub contribution calendar">
+        <div class="calendar-grid" style={`--weeks:${weeks.length}`} aria-hidden="true">
+          {weeks.map((week) => (
+            <div class="calendar-week">
+              {week.map((day) => (
+                <span class="calendar-day" data-level={day?.level} title={day ? `${number.format(day.count)} ${day.count === 1 ? "contribution" : "contributions"} on ${date.format(new Date(day.date))}` : undefined}></span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="calendar-range">
+        <time datetime={first.date}>{month.format(new Date(first.date))}</time>
+        <time datetime={last.date}>{month.format(new Date(last.date))}</time>
+      </div>
+      <div class="calendar-legend" aria-hidden="true">
+        Less
+        {[0, 1, 2, 3, 4].map((level) => <i data-level={level}></i>)}
+        More
+      </div>
+      <p class="sr-only">Counts through {date.format(new Date(last.date))}. Daily breakdown available on the linked GitHub profile.</p>
+    </>
+  )}
+</figure>
+
+<style>
+  .github-activity {
+    --activity-0: color-mix(in srgb, var(--f-high) 8%, var(--b-med));
+    --activity-1: color-mix(in srgb, var(--f-high) 24%, var(--b-med));
+    --activity-2: color-mix(in srgb, var(--f-high) 44%, var(--b-med));
+    --activity-3: color-mix(in srgb, var(--f-high) 68%, var(--b-med));
+    --activity-4: var(--f-high);
+    margin: 0 0 24px;
+    padding: 18px;
+    border-radius: 8px;
+    background: var(--b-med);
+    color: var(--f-low);
+    font-size: .8125rem;
+  }
+  figcaption { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 5px 18px; margin-bottom: 15px; }
+  figcaption a { display: inline-flex; align-items: center; gap: 6px; color: var(--f-high); font-weight: 650; text-decoration: none; }
+  figcaption a span { color: var(--f-mute); }
+  .calendar-scroll { overflow: auto hidden; width: 100%; border-radius: 3px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .calendar-grid { --gap: 3px; display: grid; min-width: calc(var(--weeks) * 11px); grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: var(--gap); direction: ltr; }
+  .calendar-week { display: grid; gap: var(--gap); }
+  .calendar-day { aspect-ratio: 1; border-radius: 3px; }
+  .calendar-day:not([data-level]) { visibility: hidden; }
+  .calendar-range { display: flex; justify-content: space-between; margin-top: 8px; }
+  .calendar-legend { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .calendar-legend i { display: block; width: 10px; height: 10px; border-radius: 3px; }
+  .calendar-range, .calendar-legend { color: var(--f-mute); font-size: .6875rem; }
+  [data-level="0"] { background: var(--activity-0); }
+  [data-level="1"] { background: var(--activity-1); }
+  [data-level="2"] { background: var(--activity-2); }
+  [data-level="3"] { background: var(--activity-3); }
+  [data-level="4"] { background: var(--activity-4); }
+  @media (max-width: 620px) {
+    .github-activity { padding: 12px; }
+    .calendar-scroll { direction: rtl; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    figcaption a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .calendar-day[data-level]:hover { outline: 1px solid var(--f-high); }
+  }
+</style>

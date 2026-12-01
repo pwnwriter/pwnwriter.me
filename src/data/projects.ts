@@ -12,6 +12,7 @@ export type MediaItem =
 export type Project = {
   slug: string;
   name: string;
+  category: "products" | "ai" | "systems";
   summary: string;
   tagline?: string; // one short line for the home page; falls back to summary
   blurb: string;
@@ -33,19 +34,22 @@ export const projects: Project[] = [
   {
     slug: "whoami-cards",
     name: "whoami.cards",
-    summary: "shareable profile cards for the different sides of you.",
+    category: "products",
+    summary: "Shareable profile cards for the different sides of you.",
     tagline: "one identity, different modes, a card in your Wallet.",
     blurb: "a permanent @name, context-specific profiles, and an Apple Wallet card that updates when you switch modes.",
     origin: "It started at OpenAI DevDay as an Apple Wallet card for my GitHub. A few cofounders I met suggested making it work with other socials. That became whoami.cards.",
     tech: [],
     year: "2026",
+    demo: "https://whoami.cards/pwnwriter",
     cover: { kind: "video", src: "/projects/whoami-cards/whoami-film-latest.mp4", poster: "/projects/whoami-cards/cover-light.jpg" },
     media: [{ kind: "video", src: "/projects/whoami-cards/whoami-film-latest.mp4", poster: "/projects/whoami-cards/cover-light.jpg", alt: "whoami.cards demo: profile modes, sharing, and QR card preview" }],
   },
   {
     slug: "wosa-study",
     name: "wosa.study",
-    summary: "a maths app.",
+    category: "products",
+    summary: "A maths workspace for working through questions and keeping your learning together.",
     tagline: "a maths app. live and growing.",
     blurb: "a maths app i'm working on.",
     origin: "My nephews kept uploading photos to ChatGPT whenever they needed help. That sparked Wosa: one place to work through questions and keep their learning together.",
@@ -62,8 +66,9 @@ export const projects: Project[] = [
   {
     slug: "tes-chat",
     name: "tes.chat",
+    category: "ai",
     summary:
-      "natural-language course-equivalency explorer for college transfer planning.",
+      "An AI course-equivalency explorer for college transfer planning.",
     tagline: "natural-language course-equivalency explorer.",
     blurb:
       "indexed transfer-equivalency information so students could ask about courses and transcripts without digging through catalogs by hand.",
@@ -97,8 +102,9 @@ export const projects: Project[] = [
   {
     slug: "haylxon",
     name: "haylxon",
+    category: "systems",
     summary:
-      "high-performance screenshot and web reconnaissance cli written in rust.",
+      "A high-performance screenshot and web reconnaissance CLI written in Rust.",
     tagline: "screenshot and web recon cli, written in rust.",
     blurb:
       "drives local or remote chromium over cdp with async concurrency, reusable tab pools, and bulk url input.",
@@ -133,7 +139,8 @@ export const projects: Project[] = [
   {
     slug: "metis",
     name: "metis linux",
-    summary: "minimal x86_64 linux distribution and package ecosystem.",
+    category: "systems",
+    summary: "A minimal x86_64 Linux distribution and package ecosystem.",
     blurb:
       "an archived systems project around building a small linux distribution, package repos, releases, and desktop environments.",
     highlights: [
@@ -169,8 +176,9 @@ export const projects: Project[] = [
   {
     slug: "hysp",
     name: "hysp",
+    category: "systems",
     summary:
-      "rust package manager for installing portable tooling in userspace.",
+      "A Rust package manager for installing portable tools in userspace.",
     tagline: "rust package manager for portable userspace tooling.",
     blurb:
       "fetches statically compiled tool binaries from package metadata without requiring root access.",

@@ -5,27 +5,17 @@ import DeskWhoami from "~/components/DeskWhoami.astro";
 import HomeCollage from "~/components/HomeCollage.astro";
 
 const exhibits = [
+  { id: "wallet", label: "pwnware wallet" },
+  { id: "whoami", label: "whoami.cards" },
   { id: "player", label: "Walkman" },
   { id: "cubes", label: "Photo cubes" },
-  { id: "wallet", label: "pwnware wallet" },
-  { id: "whoami", label: "whoami card" },
 ];
 ---
 
 <section class="desk-showcase" aria-labelledby="desk-showcase-title" data-desk-showcase>
-  <header class="shelf-heading">
-    <h2 id="desk-showcase-title">On my desk</h2>
-    <span class="shelf-status sr-only" role="status"></span>
-    <div class="shelf-controls" hidden>
-      <button type="button" class="shelf-previous" aria-controls="desk-shelf" aria-label="Previous exhibit" title="Previous exhibit" disabled>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
-      </button>
-      <button type="button" class="shelf-next" aria-controls="desk-shelf" aria-label="Next exhibit" title="Next exhibit">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
-      </button>
-    </div>
-  </header>
-  <div class="shelf-viewport" id="desk-shelf" tabindex="0" aria-label="Desk exhibits">
+  <h2 class="sr-only" id="desk-showcase-title">On my desk</h2>
+  <span class="shelf-status sr-only" role="status"></span>
+  <div class="shelf-viewport" id="desk-shelf">
     {exhibits.map(({ id, label }) => (
       <section class="shelf-slide" data-exhibit={id} aria-labelledby={`shelf-${id}-title`}>
         <h3 id={`shelf-${id}-title`}>{label}</h3>
@@ -37,6 +27,14 @@ const exhibits = [
         </div>
       </section>
     ))}
+  </div>
+  <div class="shelf-controls" hidden>
+    <button type="button" class="shelf-previous" aria-controls="desk-shelf" aria-label="Previous exhibit" title="Previous exhibit" disabled>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+    </button>
+    <button type="button" class="shelf-next" aria-controls="desk-shelf" aria-label="Next exhibit" title="Next exhibit">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+    </button>
   </div>
 </section>
 
@@ -51,25 +49,33 @@ const exhibits = [
     const exhibits = [...viewport.querySelectorAll<HTMLElement>(".shelf-slide")];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let active = 0, requested: number | undefined, frame = 0;
-    const scrollLimit = () => viewport.scrollWidth - viewport.clientWidth;
+
+    function getStops() {
+      const limit = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      const origin = exhibits[0].offsetLeft;
+      return exhibits.map((exhibit) => Math.min(exhibit.offsetLeft - origin, limit));
+    }
 
     function syncIndex() {
       frame = 0;
+      const stops = getStops();
+      const limit = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      const position = viewport.scrollLeft;
       let nearest = 0;
-      for (let index = 1; index < exhibits.length; index++) {
-        if (Math.abs(exhibits[index].offsetLeft - viewport.scrollLeft) < Math.abs(exhibits[nearest].offsetLeft - viewport.scrollLeft)) nearest = index;
+      for (let index = 1; index < stops.length; index++) {
+        if (Math.abs(stops[index] - position) < Math.abs(stops[nearest] - position)) nearest = index;
       }
-      if (requested !== undefined && Math.abs(requested - viewport.scrollLeft) < 2) requested = undefined;
-      previous.disabled = viewport.scrollLeft < 2;
-      next.disabled = viewport.scrollLeft > scrollLimit() - 2;
+      if (requested !== undefined && Math.abs(requested - position) < 2) requested = undefined;
+      controls.hidden = limit <= 1;
+      previous.disabled = position < 2;
+      next.disabled = position > limit - 2;
       if (active === nearest) return;
       active = nearest;
       status.textContent = `${exhibits[active].querySelector("h3")!.textContent}, ${active + 1} of ${exhibits.length}`;
     }
 
     function go(step: number) {
-      const limit = scrollLimit();
-      const stops = [...new Set(exhibits.map((exhibit) => Math.min(exhibit.offsetLeft, limit)))];
+      const stops = getStops();
       const from = requested ?? viewport.scrollLeft;
       const destination = step > 0 ? stops.find((stop) => stop > from + 2) : stops.findLast((stop) => stop < from - 2);
       if (destination === undefined) return;
@@ -77,15 +83,14 @@ const exhibits = [
       viewport.scrollTo({ left: destination, behavior: reduced.matches ? "instant" : "smooth" });
     }
 
-    controls.hidden = false;
     previous.addEventListener("click", () => go(-1));
     next.addEventListener("click", () => go(1));
     viewport.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(syncIndex); }, { passive: true });
     for (const type of ["wheel", "pointerdown", "scrollend"]) {
       viewport.addEventListener(type, () => { requested = undefined; }, { passive: true });
     }
-    viewport.addEventListener("keydown", (event) => {
-      if (event.target !== viewport || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    controls.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       const step = event.key === "ArrowLeft" ? -1 : 1;
       if ((step < 0 && previous.disabled) || (step > 0 && next.disabled)) return;
       event.preventDefault();
@@ -98,32 +103,28 @@ const exhibits = [
 
 <style>
   .desk-showcase {
-    --shelf-tile-height: 18.75rem;
-    position: relative;
-    width: min(100%, 49rem);
-    margin: 3.25rem auto 0;
+    --shelf-start: max(32px, calc((100% - 38rem) / 2));
+    --shelf-end: 24px;
+    --shelf-gap: 18px;
+    --shelf-tile-width: clamp(17rem, 33vw, 23.625rem);
+    --shelf-tile-height: 22.5rem;
+    margin-block: 3.25rem 0;
   }
-  .shelf-heading {
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    gap: 12px;
-    justify-content: space-between;
-  }
-  .shelf-heading h2 { margin: 0; color: var(--f-high); font: 600 1rem/1.3 var(--font-sans); }
   .shelf-viewport {
     position: relative;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: calc((100% - 14px) / 2);
-    column-gap: 14px;
+    grid-auto-columns: var(--shelf-tile-width);
+    column-gap: var(--shelf-gap);
     overflow: auto hidden;
     overscroll-behavior-inline: contain;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--shelf-start) var(--shelf-end);
     scrollbar-width: none;
     padding-block: 2px 9px;
+    padding-inline: var(--shelf-start) var(--shelf-end);
   }
-  .shelf-viewport:focus-visible { outline-offset: -2px; }
+  .shelf-viewport:focus { outline: none; }
   .shelf-slide {
     display: grid;
     min-width: 0;
@@ -134,23 +135,39 @@ const exhibits = [
   .shelf-slide h3 {
     grid-row: 2;
     margin: 0;
-    color: var(--f-mute);
+    color: var(--f-low);
     font: 550 .8125rem/1.35 var(--font-sans);
   }
   .shelf-stage {
+    position: relative;
     display: grid;
     min-width: 0;
     grid-row: 1;
     place-items: center;
     padding: 8px;
     border-radius: 8px;
-    background: var(--b-med);
+    background: color-mix(in srgb, var(--b-med) 76%, var(--background));
+  }
+  .shelf-stage::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 42px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--background) 58%, transparent));
+    backdrop-filter: blur(2px);
+    mask-image: linear-gradient(transparent, #000 90%);
+    pointer-events: none;
   }
   [data-exhibit="cubes"] .shelf-stage { background: none; }
-  .shelf-controls { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  [data-exhibit="cubes"] .shelf-stage::after { content: none; }
+  @media (prefers-reduced-transparency: reduce) {
+    .shelf-stage::after { content: none; }
+  }
+  .shelf-controls { display: flex; width: fit-content; gap: 2px; margin-block-start: .45rem; margin-inline-start: var(--shelf-start); }
   .shelf-controls button {
-    position: absolute;
-    top: calc(50% + .85rem);
+    position: relative;
+    isolation: isolate;
     display: grid;
     width: 44px;
     height: 44px;
@@ -160,24 +177,30 @@ const exhibits = [
     border-radius: 7px;
     background: none;
     color: var(--f-low);
-    pointer-events: auto;
     touch-action: manipulation;
-    translate: 0 -50%;
   }
-  .shelf-previous { left: -44px; }
-  .shelf-next { right: -44px; }
+  .shelf-controls button::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+  }
   .shelf-controls button:disabled { color: var(--f-mute); opacity: .36; cursor: default; }
   @media (hover: hover) and (pointer: fine) {
-    .shelf-controls button:hover:not(:disabled) { background: var(--b-med); color: var(--f-high); }
+    .shelf-controls button:hover:not(:disabled)::before { background: var(--b-med); }
   }
-  @media (max-width: 960px) {
-    .shelf-controls { position: static; display: flex; }
-    .shelf-controls button { position: static; translate: none; }
-  }
-  @media (max-width: 680px) {
-    .desk-showcase { margin-top: 2.6rem; }
-    .shelf-heading { gap: 5px; }
-    .shelf-viewport { grid-auto-columns: 100%; column-gap: 11px; }
+  @media (max-width: 640px) {
+    .desk-showcase {
+      --shelf-start: 18px;
+      --shelf-end: 18px;
+      --shelf-gap: 12px;
+      --shelf-tile-width: min(21rem, 100%);
+      --shelf-tile-height: 19rem;
+      margin-top: 2.6rem;
+    }
     .shelf-stage { padding: 5px; }
   }
 </style>
