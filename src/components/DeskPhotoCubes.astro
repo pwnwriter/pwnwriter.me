@@ -1,0 +1,123 @@
+---
+const faces = [
+  { texture: "/images/desk/cube-golden-gate.webp", src: "/images/photos/2026/san-francisco-golden-gate-dusk.webp", alt: "The Golden Gate Bridge at dusk" },
+  { texture: "/images/desk/cube-bay.webp", src: "/images/photos/2026/san-francisco-bay-through-trees.webp", alt: "San Francisco Bay through the trees" },
+  { texture: "/images/desk/cube-patan.webp", src: "/images/photos/2025/patan-temple.jpg", alt: "A temple in Patan, Nepal" },
+  { texture: "/images/desk/cube-new-york.webp", src: "/images/photos/2026/new-york-skyline-waterfront.webp", alt: "The New York skyline from the waterfront" },
+];
+const palettes = [
+  { key: "pastel", label: "Pastel", colors: ["#b9bcfa", "#a9e8c9", "#ffc57d", "#f8aacf"] },
+  { key: "dusk", label: "Dusk", colors: ["#8ba7e1", "#72c6c0", "#f7a68c", "#d9a0df"] },
+  { key: "stone", label: "Stone", colors: ["#a7b6c4", "#9bad9e", "#ddc4a7", "#d4adae"] },
+];
+---
+
+<div class="cube-widget" data-photo-cubes>
+  <div class="cube-scene">
+    <canvas aria-hidden="true"></canvas>
+    <div class="cube-fallback">
+      {faces.map(({ texture, src, alt }) => (
+        <a href={src} data-story-silent><img src={texture} alt={alt} width="480" height="380" loading="lazy" decoding="async" /></a>
+      ))}
+    </div>
+  </div>
+  <div class="cube-tools">
+    <div class="cube-palette" role="group" aria-label="Cube palette" hidden>
+      {palettes.map(({ key, label, colors }) => (
+        <button
+          type="button"
+          data-cube-palette={key}
+          data-colors={colors.join(",")}
+          aria-label={label}
+          title={label}
+          aria-pressed={key === "pastel"}
+          style={`--swatch:conic-gradient(${colors.map((color, index) => `${color} ${index * 25}% ${(index + 1) * 25}%`).join(",")})`}
+        ><span aria-hidden="true"></span></button>
+      ))}
+    </div>
+    <button type="button" class="cube-motion" aria-label="Pause cubes" title="Pause cubes" hidden>
+      <svg class="cube-pause" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14m6-14v14" /></svg>
+      <svg class="cube-play" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z" /></svg>
+    </button>
+    <a href="/work#photos" aria-label="Open photo gallery" title="Open photo gallery">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7H8m9 0v9" /></svg>
+    </a>
+  </div>
+</div>
+
+<script>
+  const widget = document.querySelector<HTMLElement>("[data-photo-cubes]");
+  if (widget) {
+    const load = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      load.disconnect();
+      void import("../lib/photo-cubes.js").then((module) => module.mountPhotoCubes(widget)).catch(() => {
+        // The real photo thumbnails remain visible if WebGL or its module is unavailable.
+      });
+    });
+    load.observe(widget.querySelector(".cube-scene")!);
+  }
+</script>
+
+<style>
+  .cube-widget { width: min(100%, 34rem); }
+  .cube-scene { position: relative; width: 100%; height: clamp(12.5rem, 48vw, 14.25rem); }
+  .cube-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+  .cube-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    width: min(70%, 14rem);
+    height: fit-content;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: auto;
+  }
+  .cube-fallback img { width: 100%; height: auto; border-radius: 8px; }
+  [data-cube-ready] canvas { visibility: visible; }
+  [data-cube-ready] .cube-fallback:not(:has(a:focus-visible)) { clip-path: inset(50%); }
+  [data-cube-ready] .cube-scene:has(.cube-fallback a:focus-visible) canvas { opacity: .13; }
+  .cube-fallback a { border-radius: 8px; }
+
+  .cube-tools {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 2px;
+    margin: .4rem auto 0;
+    padding-inline: 2px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 2px 5px var(--shadow);
+  }
+  .cube-palette { display: flex; }
+  .cube-tools :is(button, a) {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--f-high);
+    touch-action: manipulation;
+  }
+  .cube-palette button span {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px #0001;
+  }
+  .cube-palette [aria-pressed="true"] span { outline: 1px solid var(--f-high); outline-offset: 3px; }
+  .cube-motion { border-inline-start: 1px solid var(--line); }
+  .cube-play,
+  .cube-motion[data-paused] .cube-pause { display: none; }
+  .cube-motion[data-paused] .cube-play { display: block; }
+  .cube-tools :is(button, a):focus-visible { outline-offset: -3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .cube-tools :is(button, a):hover { background: var(--b-med); }
+  }
+</style>

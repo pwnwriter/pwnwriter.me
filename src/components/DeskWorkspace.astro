@@ -1,0 +1,343 @@
+---
+interface Props {
+  expanded?: boolean;
+}
+
+const { expanded = false } = Astro.props;
+
+const icons = {
+  laptop: "M5 17V6h14v11M2 17h20v2H2z",
+  desktop: "M3 8h18v9H3zM6 13h.01m3 0h.01M17 13h1",
+  server: "M4 4h16v7H4zM4 13h16v7H4zM7 7.5h.01M7 16.5h.01",
+};
+
+type Machine = {
+  name: string;
+  kind: keyof typeof icons;
+  info: [label: string, value: string][];
+};
+
+const machines: Machine[] = [
+  { name: "whiterose", kind: "laptop", info: [["OS", "macOS"], ["Host", "MacBook Air"], ["Chip", "Apple M4"]] },
+  { name: "darlene", kind: "desktop", info: [["OS", "macOS"], ["Host", "Mac mini"], ["Chip", "Apple M4"]] },
+  {
+    name: "elliot",
+    kind: "desktop",
+    info: [
+      ["OS", "NixOS 26.11"],
+      ["CPU", "Intel Core i9-9880H @ 2.30 GHz"],
+      ["Cores", "8 cores / 16 threads"],
+      ["Memory", "31.1 GiB usable"],
+    ],
+  },
+  { name: "eipi", kind: "server", info: [["Host", "Server"]] },
+  { name: "dom", kind: "server", info: [["Host", "Cloud server"], ["Provider", "Hetzner"]] },
+];
+
+const featured = machines.find((machine) => machine.name === "elliot")!;
+---
+
+{expanded ? (
+  <div class="workspace-window" data-workspace-window>
+    <fieldset class="machine-sidebar">
+      <legend class="sr-only">Machines</legend>
+      <span class="machine-sidebar-title" aria-hidden="true">Machines</span>
+      {machines.map((machine) => (
+        <label class="machine-label">
+          <input
+            class="sr-only"
+            type="radio"
+            name="rex-machine"
+            value={machine.name}
+            checked={machine === featured}
+            aria-controls={`rex-${machine.name}`}
+          />
+          <span class="machine-option">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d={icons[machine.kind]} />
+            </svg>
+            {machine.name}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+
+    <div class="machine-terminal">
+      <div class="terminal-command"><span aria-hidden="true">$</span> fastfetch</div>
+      <div class="terminal-output" aria-live="polite">
+        {machines.map((machine) => (
+          <section id={`rex-${machine.name}`} data-machine={machine.name} aria-labelledby={`rex-title-${machine.name}`} hidden={machine !== featured}>
+            <div class="terminal-heading">
+              <img src="/images/logos/nix.svg" alt="" width="32" height="32" data-no-story />
+              <h3 id={`rex-title-${machine.name}`}>{machine.name}</h3>
+            </div>
+            <dl class="machine-specs">
+              {machine.info.map(([label, value]) => (
+                <div><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
+              <div><dt>Packages</dt><dd>Nix</dd></div>
+            </dl>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+) : (
+  <span class="workspace-preview" aria-hidden="true">
+    <span class="preview-sidebar">
+      <span class="window-lights"><i></i><i></i><i></i></span>
+      {machines.map((machine) => (
+        <span class:list={["preview-machine", { selected: machine === featured }]}>
+          {machine.name}
+        </span>
+      ))}
+    </span>
+    <span class="preview-main">
+      <span class="preview-tab">
+        <img src="/images/logos/rex.webp" width="32" height="32" alt="" data-no-story />
+        Rex
+      </span>
+      <span class="preview-terminal">
+        <span class="preview-command">$ fastfetch</span>
+        <strong>{featured.name}</strong>
+        {featured.info.filter(([label]) => label !== "Cores").map(([, value]) => <span>{value}</span>)}
+      </span>
+    </span>
+  </span>
+)}
+
+<script>
+  for (const workspace of document.querySelectorAll<HTMLElement>("[data-workspace-window]")) {
+    const panels = workspace.querySelectorAll<HTMLElement>("[data-machine]");
+    workspace.addEventListener("change", (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.name !== "rex-machine" || !input.checked) return;
+      for (const panel of panels) panel.hidden = panel.dataset.machine !== input.value;
+    });
+  }
+</script>
+
+<style>
+  .workspace-preview {
+    display: grid;
+    grid-template-columns: 41% minmax(0, 1fr);
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    container-type: inline-size;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--f-low);
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+
+  .preview-sidebar,
+  .preview-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .preview-sidebar {
+    gap: 1.8cqi;
+    padding: 4cqi 3cqi;
+    background: var(--b-med);
+    font-size: 4.7cqi;
+    line-height: 1.15;
+  }
+
+  .preview-machine {
+    padding: 1.2cqi 1.5cqi;
+    overflow: hidden;
+    border-radius: 3px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preview-machine.selected {
+    background: var(--surface);
+    color: var(--f-high);
+  }
+
+  .window-lights {
+    display: flex;
+    flex: none;
+    gap: 1.6cqi;
+    margin: 0 1.5cqi 1.4cqi;
+  }
+
+  .window-lights i {
+    width: 3cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ff6057;
+  }
+
+  .window-lights i:nth-child(2) { background: #febc2e; }
+  .window-lights i:nth-child(3) { background: #29c840; }
+
+  .preview-tab {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2.4cqi;
+    padding: 2.5cqi 4cqi;
+    border-bottom: 1px solid var(--line);
+    color: var(--f-high);
+    font: 600 5.5cqi/1 var(--font-sans);
+  }
+
+  .preview-tab img {
+    flex: none;
+    width: 9cqi;
+    height: auto;
+    border-radius: 24%;
+  }
+
+  .preview-terminal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.2cqi;
+    margin: 4cqi;
+    font: 4.6cqi/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: nowrap;
+  }
+
+  .preview-command { color: var(--f-mute); }
+  .preview-terminal strong { color: var(--accent); }
+  .preview-terminal > span { overflow: hidden; text-overflow: ellipsis; }
+
+  .workspace-window {
+    display: grid;
+    grid-template-columns: 8.75rem minmax(0, 1fr);
+    min-height: 15.5rem;
+    font-family: var(--font-sans);
+  }
+
+  .machine-sidebar {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 2px;
+    margin: 0;
+    padding: .9rem .5rem;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: var(--background);
+  }
+
+  .machine-sidebar-title {
+    padding: 0 .55rem .5rem;
+    color: var(--f-mute);
+    font-size: .75rem;
+    font-weight: 600;
+  }
+
+  .machine-label { cursor: pointer; }
+
+  .machine-option {
+    display: flex;
+    min-height: 36px;
+    align-items: center;
+    gap: .5rem;
+    padding: .35rem .55rem;
+    border-radius: 6px;
+    color: var(--f-low);
+    font-size: .875rem;
+    line-height: 1.3;
+  }
+
+  .machine-option svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--f-mute);
+  }
+
+  input:checked + .machine-option {
+    background: color-mix(in srgb, var(--accent) 9%, var(--b-med));
+    color: var(--f-high);
+    font-weight: 600;
+  }
+
+  input:checked + .machine-option svg { color: var(--accent); }
+
+  input:focus-visible + .machine-option {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .machine-terminal {
+    min-width: 0;
+    background: var(--surface);
+    font: .8125rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .terminal-command {
+    display: flex;
+    gap: .55rem;
+    padding: .55rem 1.15rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--b-low);
+    color: var(--f-mute);
+  }
+
+  .terminal-command span { color: var(--accent); }
+  .terminal-output { padding: .85rem 1.15rem 1.15rem; }
+
+  .terminal-heading {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  .terminal-heading h3 {
+    margin: 0;
+    color: var(--f-high);
+    font: 650 1rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .terminal-heading img {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    object-fit: contain;
+  }
+
+  .machine-specs {
+    display: grid;
+    gap: .3rem;
+    margin: .8rem 0 0;
+  }
+
+  .machine-specs > div {
+    display: grid;
+    grid-template-columns: 4.35rem minmax(0, 1fr);
+    column-gap: .6rem;
+  }
+
+  .machine-specs dt { color: var(--f-mute); }
+  .machine-specs dd { margin: 0; overflow-wrap: anywhere; }
+  .machine-label:active .machine-option { background: var(--b-high); }
+
+  @media (hover: hover) and (pointer: fine) {
+    input:not(:checked) + .machine-option:hover { background: var(--b-med); }
+  }
+
+  @media (pointer: coarse) {
+    .machine-option { min-height: 44px; }
+  }
+
+  @media (max-width: 520px) {
+    .workspace-window { grid-template-columns: minmax(6.15rem, 27%) minmax(0, 1fr); }
+    .machine-sidebar { padding: .8rem .35rem; }
+    .machine-sidebar-title { padding-inline: .35rem; }
+    .machine-option { gap: .25rem; padding-inline: .3rem; font-size: .8125rem; }
+    .machine-option svg { width: 13px; height: 13px; }
+    .terminal-command { padding-inline: .75rem; }
+    .terminal-output { padding: .75rem .75rem 1rem; }
+    .terminal-heading img { width: 27px; height: 27px; }
+    .machine-specs > div { grid-template-columns: 3.65rem minmax(0, 1fr); column-gap: .4rem; }
+  }
+</style>

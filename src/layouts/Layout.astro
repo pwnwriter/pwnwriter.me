@@ -4,6 +4,7 @@ import fontUrl from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-la
 import StoryViewer from "~/components/StoryViewer.astro";
 import ClickSounds from "~/components/ClickSounds.astro";
 import Footer from "~/components/footer.astro";
+import SiteDirectory from "~/components/SiteDirectory.astro";
 
 export interface Props {
   title: string;
@@ -33,7 +34,10 @@ const pageTitle = title.includes("pwnwriter") ? title : `${title} · pwnwriter`;
     />
 
     <script is:inline>
-      document.documentElement.dataset.theme = "light";
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("theme") === "dark" ? "dark" : "light";
+      } catch {}
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="mask-icon" href="/favicon-transparent.svg" color="#1e2528" />
@@ -67,8 +71,8 @@ const pageTitle = title.includes("pwnwriter") ? title : `${title} · pwnwriter`;
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <SiteDirectory />
     <main id="main">
-      {Astro.url.pathname !== '/' && <div class="shell page-return"><a href="/">← Home</a></div>}
       <slot />
     </main>
     <Footer />
@@ -76,7 +80,3 @@ const pageTitle = title.includes("pwnwriter") ? title : `${title} · pwnwriter`;
     <ClickSounds />
   </body>
 </html>
-
-<style>
-.page-return{margin-bottom:30px;}.page-return a{display:inline-flex;align-items:center;font:10px var(--font-mono);color:var(--f-mute);text-decoration:none;transition:color .18s;}.page-return a:hover{color:var(--f-high);}
-</style>

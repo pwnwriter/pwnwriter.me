@@ -1,0 +1,86 @@
+<div class="whoami-stand" data-desk-whoami data-no-story>
+  <a class="whoami-picture" id="desk-whoami-card" href="https://whoami.cards/pwnwriter" aria-label="Open pwnwriter on whoami.cards">
+    <img src="/images/previews/whoami-pwnwriter.png" width="716" height="974" alt="Nabeen's whoami.cards profile card" loading="lazy" />
+  </a>
+  <button class="whoami-drawer" type="button" aria-expanded="false" aria-controls="desk-whoami-card" aria-label="Reveal whoami card" hidden>
+    <img src="/images/previews/whoami-logo.svg" width="19" height="19" alt="" />
+    <span>whoami.cards</span>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5" /></svg>
+  </button>
+</div>
+
+<script>
+  const stand = document.querySelector<HTMLElement>("[data-desk-whoami]");
+  if (stand) {
+    const drawer = stand.querySelector<HTMLButtonElement>("button")!;
+    const card = stand.querySelector<HTMLAnchorElement>("a")!;
+    function setOpen(open: boolean) {
+      stand!.toggleAttribute("data-open", open);
+      drawer.setAttribute("aria-expanded", String(open));
+      drawer.setAttribute("aria-label", open ? "Tuck away whoami card" : "Reveal whoami card");
+      card.inert = !open;
+    }
+    stand.dataset.interactive = "";
+    drawer.hidden = false;
+    setOpen(false);
+    drawer.addEventListener("click", () => setOpen(drawer.getAttribute("aria-expanded") !== "true"));
+    stand.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !stand.hasAttribute("data-open")) return;
+      event.preventDefault();
+      drawer.focus({ preventScroll: true });
+      setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .whoami-stand { position: relative; width: min(100%, 17rem); height: 17rem; }
+  .whoami-picture {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    width: 136px;
+    max-width: 80%;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px var(--shadow);
+    transform: translateX(-50%);
+    transform-origin: center bottom;
+    transition: transform 270ms var(--ease-out);
+  }
+  .whoami-picture img { display: block; width: 100%; height: auto; border-radius: inherit; }
+  [data-interactive] .whoami-picture { bottom: 84px; transform: translate(-50%, 56px) rotate(-7deg) scale(.84); }
+  [data-open] .whoami-picture { transform: translate(-50%, -4px); }
+  .whoami-drawer {
+    position: absolute;
+    bottom: 21px;
+    left: 50%;
+    display: grid;
+    width: min(100%, 11.5rem);
+    height: 57px;
+    grid-template-columns: 19px minmax(0, 1fr) 15px;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: linear-gradient(155deg, var(--surface), var(--b-med));
+    color: var(--f-high);
+    box-shadow: inset 0 1px var(--surface), 0 8px 17px var(--shadow);
+    font: 600 .8125rem/1.3 var(--font-sans);
+    text-align: start;
+    translate: -50%;
+    touch-action: manipulation;
+  }
+  .whoami-drawer svg { color: var(--f-mute); transition: rotate 210ms var(--ease-out); }
+  [data-open] .whoami-drawer svg { rotate: 180deg; }
+  @media (hover: hover) and (pointer: fine) {
+    [data-interactive]:not([data-open]):has(.whoami-drawer:hover) .whoami-picture {
+      transform: translate(-50%, 43px) rotate(-5deg) scale(.87);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-interactive]:not([data-open]):has(.whoami-drawer:hover) .whoami-picture {
+      transform: translate(-50%, 56px) rotate(-7deg) scale(.84);
+    }
+  }
+</style>

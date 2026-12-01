@@ -17,7 +17,7 @@ export default defineConfig({
     rehypePlugins: [rehypeExternalLinks, rehypeWrapTables],
     syntaxHighlight: "shiki",
     shikiConfig: {
-      theme: "github-light",
+      themes: { light: "github-light", dark: "github-dark" },
       wrap: false,
       transformers: [{
         pre(node) { node.properties["data-language"] = this.options.lang; },

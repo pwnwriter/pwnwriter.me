@@ -9,7 +9,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
 <Layout
   title="Notes"
   description="Field notes on security, Linux, Nix, and building software."
-  ><div class="shell">
+  ><div class="shell notes-shell">
     <header class="page-head">
       <p class="eyebrow">The notebook</p><h1>Things worth writing down.</h1><p
         class="page-lede"
@@ -26,7 +26,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
         /></label
       ><span class="meta" data-result-count aria-live="polite"
         >{posts.length} notes</span>
-    </div><div class="chips" aria-label="Filter by topic">
+    </div><div class="chips" role="group" aria-label="Filter by topic">
       <button class="chip chip--active" aria-pressed="true" data-topic="all"
         >All</button
       >{
@@ -78,3 +78,46 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
   );
   input?.addEventListener("input", filter);
 </script>
+
+<style>
+  .notes-shell {
+    max-width: 41rem;
+  }
+
+  .search {
+    flex: 1;
+    max-width: none;
+  }
+
+  .list-tools {
+    margin-bottom: .85rem;
+  }
+
+  .chips {
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    padding: 5px;
+    border-radius: 8px;
+    background: var(--b-low);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  .chip {
+    flex: none;
+    color: var(--f-low);
+    border-color: transparent;
+  }
+
+  .chip--active {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--f-high);
+  }
+
+  .chip:focus-visible {
+    outline-offset: -2px;
+  }
+</style>

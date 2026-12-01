@@ -1,0 +1,74 @@
+<button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme" hidden>
+  <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+  </svg>
+  <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z" />
+  </svg>
+</button>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".theme-toggle");
+  const root = document.documentElement;
+
+  if (toggle) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let theme = root.dataset.theme === "dark" ? "dark" : "light";
+    let themeTransition: ViewTransition | undefined;
+    const applyTheme = () => {
+      root.dataset.theme = theme;
+      toggle.setAttribute("aria-pressed", String(theme === "dark"));
+      toggle.title = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+    };
+
+    applyTheme();
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      theme = theme === "dark" ? "light" : "dark";
+      themeTransition?.skipTransition();
+      if (document.startViewTransition && !reduced.matches && !toggle.matches(":focus-visible")) {
+        themeTransition = document.startViewTransition(applyTheme);
+      } else {
+        applyTheme();
+      }
+      try {
+        localStorage.setItem("theme", theme);
+      } catch {
+        // Theme selection still works for the current page.
+      }
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key !== "theme" && event.key !== null) return;
+      theme = event.newValue === "dark" ? "dark" : "light";
+      themeTransition?.skipTransition();
+      applyTheme();
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle svg {
+    grid-area: 1 / 1;
+    width: 18px;
+    height: 18px;
+    opacity: 0;
+    rotate: -24deg;
+    scale: .86;
+    transition: opacity 140ms var(--ease-out), rotate 180ms var(--ease-out), scale 180ms var(--ease-out);
+  }
+
+  .theme-toggle .theme-moon { rotate: 24deg; }
+
+  .theme-toggle[aria-pressed="false"] .theme-sun,
+  .theme-toggle[aria-pressed="true"] .theme-moon {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle svg { rotate: none !important; scale: none !important; }
+  }
+</style>

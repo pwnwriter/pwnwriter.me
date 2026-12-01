@@ -1,0 +1,695 @@
+---
+import DeskWallet from "~/components/DeskWallet.astro";
+import DeskWorkspace from "~/components/DeskWorkspace.astro";
+
+const { embedded = false } = Astro.props;
+
+type Placement = [x: number, y: number, width: number];
+type DeskObject = {
+  name: string;
+  wide: Placement;
+  narrow: Placement;
+  angle: number;
+  description: string;
+  link?: { href: string; label: string };
+} & (
+  | { asset: string; size: [width: number, height: number] }
+  | { asset?: never; size?: never }
+);
+
+const objects: DeskObject[] = [
+  {
+    name: "Nix",
+    asset: "/images/desk/nix-board.webp",
+    size: [466, 361],
+    wide: [11, 17, 20],
+    narrow: [4, 11, 25],
+    angle: -8,
+    description: "I use NixOS and have been packaging software for nixpkgs since 2023.",
+    link: { href: "/notes/tags/nix", label: "Nix notes" },
+  },
+  {
+    name: "Rex workspace",
+    wide: [37.5, 4, 25],
+    narrow: [33, 3.5, 34],
+    angle: -2,
+    description: "Hardware and Nix setup across the machines I use in Rex.",
+    link: { href: "/work", label: "See my work" },
+  },
+  {
+    name: "Controller",
+    asset: "/images/desk/controller.webp",
+    size: [493, 363],
+    wide: [74, 39, 20],
+    narrow: [73, 35, 24],
+    angle: 8,
+    description: "A black gamepad with cream controls and a red accent.",
+  },
+  {
+    name: "Toyota Supra",
+    asset: "/images/desk/supra-rear.webp",
+    size: [720, 480],
+    wide: [66, 14, 18],
+    narrow: [70, 11, 25],
+    angle: 5,
+    description: "A silver Mk IV Toyota Supra from the rear, with four round taillights and a tall carbon-fiber wing.",
+  },
+  {
+    name: "Rex",
+    asset: "/images/desk/rex-terminal.webp",
+    size: [473, 402],
+    wide: [9.5, 60, 16],
+    narrow: [3, 36, 23],
+    angle: -10,
+    description: "Rex, imagined as a pocket terminal with a green display and one lilac key.",
+  },
+  {
+    name: "Rust",
+    asset: "/images/desk/rust-gear.webp",
+    size: [454, 451],
+    wide: [44.5, 81.5, 10],
+    narrow: [34.5, 82, 15],
+    angle: -9,
+    description: "I wrote haylxon, my screenshot CLI, in Rust.",
+    link: { href: "/notes/tags/rust", label: "Rust notes" },
+  },
+  {
+    name: "Nix logo",
+    asset: "/images/logos/nix.svg",
+    size: [535, 535],
+    wide: [28, 77, 9.5],
+    narrow: [11.5, 65, 15],
+    angle: -8,
+    description: "The Nix snowflake.",
+    link: { href: "/notes/tags/nix", label: "Nix notes" },
+  },
+  {
+    name: "Zig",
+    asset: "/images/logos/zig.svg",
+    size: [154, 140],
+    wide: [62, 81, 9.5],
+    narrow: [55, 82, 15],
+    angle: 9,
+    description: "Zig is a systems programming language and toolchain.",
+    link: { href: "https://ziglang.org/", label: "Zig website" },
+  },
+  {
+    name: "Handheld",
+    asset: "/images/desk/handheld.webp",
+    size: [346, 471],
+    wide: [75, 67, 11],
+    narrow: [76, 61, 17],
+    angle: 7,
+    description: "An imagined retro handheld with a pixel mountain game on its screen.",
+  },
+];
+
+const placement = ([x, y, width]: Placement, suffix = "") =>
+  `--x${suffix}:${x};--y${suffix}:${y};--width${suffix}:${width}`;
+---
+
+<section class:list={["collage", { "collage-embedded": embedded }]} aria-label="Desk objects">
+  <p id="collage-help" class="sr-only">Drag an object to rearrange it. Use arrow keys to move a focused object and Enter to open it.</p>
+  <div class="desk-stage" data-wallet="closed">
+    <button class="wallet-toggle" type="button" aria-controls="desk-objects" aria-expanded="false" aria-label="Open pwnware wallet" title="Open pwnware wallet" hidden>
+      <span class="wallet-face"><DeskWallet /></span>
+    </button>
+    <div id="desk-objects" class="collage-board" role="group" aria-label="Desk collection" aria-describedby="collage-help">
+      {objects.map((object, index) => {
+        const src = object.asset;
+        return (
+          <a
+            class="collage-piece"
+            href={src ?? object.link?.href}
+            draggable="false"
+            aria-label={object.name}
+            data-description={object.description}
+            data-workspace={!src || undefined}
+            data-link={object.link?.href}
+            data-link-label={object.link?.label}
+            data-no-story
+            style={`${placement(object.wide)};${placement(object.narrow, "-small")};--angle:${object.angle}deg;--layer:${index + 1}`}
+          >
+            <span class="piece-deal">
+              {src ? (
+                <img
+                  class="piece-face"
+                  src={src}
+                  alt=""
+                  width={object.size?.[0]}
+                  height={object.size?.[1]}
+                  draggable="false"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="piece-face"><DeskWorkspace /></span>
+              )}
+            </span>
+          </a>
+        );
+      })}
+    </div>
+    <button class="wallet-reset" type="button" aria-label="Reset and close desk wallet" title="Reset and close desk wallet" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V5m0 7h7" />
+      </svg>
+    </button>
+  </div>
+  <dialog class="desk-dialog" aria-labelledby="desk-title" aria-describedby="desk-description">
+    <header class="desk-header">
+      <img class="desk-app-icon" src="/images/logos/rex.webp" width="24" height="24" alt="" data-no-story />
+      <h2 id="desk-title" tabindex="-1" autofocus></h2>
+      <form method="dialog">
+        <button type="submit" aria-label="Close object details" title="Close">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </form>
+    </header>
+    <div class="desk-workspace" hidden><DeskWorkspace expanded /></div>
+    <div class="desk-details">
+      <img class="desk-object" alt="" data-no-story />
+      <p id="desk-description"></p>
+      <a class="desk-link" hidden></a>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  type Point = { x: number; y: number };
+  type Bounds = { left: number; right: number; top: number; bottom: number };
+  type Drag = {
+    piece: HTMLAnchorElement;
+    pointerId: number;
+    start: Point;
+    origin: Point;
+    bounds: Bounds;
+    moved: boolean;
+  };
+
+  const stage = document.querySelector<HTMLElement>(".desk-stage")!;
+  const board = stage.querySelector<HTMLElement>(".collage-board")!;
+  const wallet = stage.querySelector<HTMLButtonElement>(".wallet-toggle")!;
+  const reset = stage.querySelector<HTMLButtonElement>(".wallet-reset")!;
+  const pieces = [...board.querySelectorAll<HTMLAnchorElement>(".collage-piece")];
+  const layers = pieces.map((piece) => piece.style.getPropertyValue("--layer"));
+  const dialog = document.querySelector<HTMLDialogElement>(".desk-dialog")!;
+  const dialogTitle = dialog.querySelector<HTMLElement>("#desk-title")!;
+  const dialogDescription = dialog.querySelector<HTMLElement>("#desk-description")!;
+  const dialogImage = dialog.querySelector<HTMLImageElement>(".desk-object")!;
+  const dialogWorkspace = dialog.querySelector<HTMLElement>(".desk-workspace")!;
+  const dialogLink = dialog.querySelector<HTMLAnchorElement>(".desk-link")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const positions = new Map<HTMLAnchorElement, Point>();
+  const zero = { x: 0, y: 0 };
+  const keyboardSteps: Record<string, Point> = {
+    ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
+    ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 },
+  };
+  let drag: Drag | undefined;
+  let stacked = pieces.length;
+
+  function place(piece: HTMLAnchorElement, point: Point) {
+    positions.set(piece, point);
+    piece.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
+  }
+
+  function bringForward(piece: HTMLAnchorElement) {
+    piece.style.setProperty("--layer", String(++stacked));
+  }
+
+  function getBounds(piece: HTMLAnchorElement, origin: Point): Bounds {
+    const area = board.getBoundingClientRect();
+    const rect = piece.getBoundingClientRect();
+    return {
+      left: Math.min(0, area.left - rect.left + origin.x),
+      right: Math.max(0, area.right - rect.right + origin.x),
+      top: Math.min(0, area.top - rect.top + origin.y),
+      bottom: Math.max(0, area.bottom - rect.bottom + origin.y),
+    };
+  }
+
+  function constrain(point: Point, bounds: Bounds, elastic = 0): Point {
+    const x = Math.min(bounds.right, Math.max(bounds.left, point.x));
+    const y = Math.min(bounds.bottom, Math.max(bounds.top, point.y));
+    return {
+      x: x + Math.max(-20, Math.min(20, (point.x - x) * elastic)),
+      y: y + Math.max(-20, Math.min(20, (point.y - y) * elastic)),
+    };
+  }
+
+  function stopDrag() {
+    if (!drag) return;
+    const { piece, pointerId } = drag;
+    drag = undefined;
+    if (piece.hasPointerCapture(pointerId)) piece.releasePointerCapture(pointerId);
+    piece.classList.remove("is-tracking", "is-held");
+  }
+
+  function setWallet(open: boolean, restore = false) {
+    if (!open) stopDrag();
+    if (restore) {
+      positions.clear();
+      stacked = pieces.length;
+    }
+    if (!open) pieces.forEach((piece, index) => {
+      const point = positions.get(piece) ?? zero;
+      piece.classList.remove("is-tracking");
+      piece.style.setProperty("--fold-x", `${-point.x}px`);
+      piece.style.setProperty("--fold-y", `${-point.y}px`);
+      if (restore) {
+        piece.style.setProperty("--layer", layers[index]);
+        piece.style.removeProperty("transform");
+      }
+    });
+    stage.dataset.wallet = open ? "open" : "closed";
+    board.inert = !open;
+    reset.hidden = !open;
+    const label = open ? "Close pwnware wallet" : "Open pwnware wallet";
+    wallet.setAttribute("aria-expanded", String(open));
+    wallet.setAttribute("aria-label", label);
+    wallet.title = label;
+  }
+
+  board.dataset.interactive = "";
+  setWallet(false);
+  wallet.hidden = false;
+  wallet.addEventListener("click", () => setWallet(stage.dataset.wallet === "closed"));
+  reset.addEventListener("click", () => {
+    wallet.focus({ preventScroll: true });
+    setWallet(false, true);
+  });
+  stage.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || stage.dataset.wallet !== "open") return;
+    wallet.focus({ preventScroll: true });
+    setWallet(false);
+  });
+
+  for (const piece of pieces) {
+    let suppressClick = false;
+    piece.setAttribute("aria-haspopup", "dialog");
+
+    piece.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialogTitle.textContent = piece.getAttribute("aria-label");
+      dialogDescription.textContent = piece.dataset.description ?? "";
+      const workspace = piece.hasAttribute("data-workspace");
+      dialog.toggleAttribute("data-workspace-open", workspace);
+      dialogWorkspace.hidden = !workspace;
+      if (!workspace) dialogImage.src = piece.href;
+      const link = piece.dataset.link;
+      dialogLink.hidden = !link;
+      dialogLink.textContent = piece.dataset.linkLabel ?? "";
+      if (link) dialogLink.href = link;
+      else dialogLink.removeAttribute("href");
+      dialog.showModal();
+    });
+
+    piece.addEventListener("pointerdown", (event) => {
+      suppressClick = false;
+      if (drag || !event.isPrimary || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      // Pick up the piece from its current visual position during a reset.
+      const transform = getComputedStyle(piece).transform;
+      const matrix = new DOMMatrixReadOnly(transform === "none" ? undefined : transform);
+      const origin = { x: matrix.m41, y: matrix.m42 };
+      piece.classList.add("is-tracking");
+      place(piece, origin);
+      drag = {
+        piece, pointerId: event.pointerId,
+        start: { x: event.clientX, y: event.clientY },
+        origin, bounds: getBounds(piece, origin), moved: false,
+      };
+    });
+
+    piece.addEventListener("pointermove", (event) => {
+      if (drag?.piece !== piece || drag.pointerId !== event.pointerId) return;
+      const x = event.clientX - drag.start.x;
+      const y = event.clientY - drag.start.y;
+      if (!drag.moved) {
+        if (Math.hypot(x, y) < 5) return;
+        drag.moved = true;
+        suppressClick = true;
+        bringForward(piece);
+        piece.classList.add("is-held");
+        piece.setPointerCapture(event.pointerId);
+      }
+      place(piece, constrain({ x: drag.origin.x + x, y: drag.origin.y + y }, drag.bounds, reduced.matches ? 0 : .18));
+    });
+
+    function finish(event: PointerEvent) {
+      if (drag?.piece !== piece || drag.pointerId !== event.pointerId) return;
+      const { origin, bounds, moved } = drag;
+      drag = undefined;
+      piece.classList.remove("is-tracking", "is-held");
+      if (moved) {
+        place(piece, event.type === "pointercancel" ? origin : constrain(positions.get(piece) ?? zero, bounds));
+      }
+    }
+
+    piece.addEventListener("pointerup", finish);
+    piece.addEventListener("pointercancel", finish);
+    piece.addEventListener("lostpointercapture", finish);
+    piece.addEventListener("pointerleave", (event) => {
+      if (!drag?.moved) finish(event);
+    });
+    piece.addEventListener("click", (event) => {
+      if (!suppressClick || event.detail === 0) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressClick = false;
+    }, { capture: true });
+    piece.addEventListener("keydown", (event) => {
+      const direction = keyboardSteps[event.key];
+      if (!direction || drag || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const origin = positions.get(piece) ?? zero;
+      bringForward(piece);
+      piece.classList.add("is-tracking");
+      place(piece, constrain({ x: origin.x + direction.x * 16, y: origin.y + direction.y * 16 }, getBounds(piece, origin)));
+    });
+  }
+
+  let width = board.clientWidth;
+  new ResizeObserver(() => {
+    if (board.clientWidth === width) return;
+    width = board.clientWidth;
+    stopDrag();
+    for (const [piece, point] of positions) place(piece, constrain(point, getBounds(piece, point)));
+  }).observe(board);
+</script>
+
+<style>
+  .collage {
+    position: relative;
+    container-type: inline-size;
+    width: min(100%, 34rem);
+    margin: 2.25rem auto 0;
+  }
+
+  .collage.collage-embedded { width: min(100%, 18rem); margin-top: 0; }
+
+  .desk-stage {
+    --desk-ratio: 1.65;
+    --desk-height: calc(100cqi / var(--desk-ratio));
+    --wallet-center: 6.125rem;
+    --wallet-width: 10rem;
+    --wallet-top: 2.75rem;
+    --wallet-hit-height: 6.25rem;
+    --wallet-scale: 1;
+    --reset-offset: 3rem;
+    --deal-duration: 260ms;
+    position: relative;
+    height: var(--desk-height);
+    isolation: isolate;
+    transition: height var(--deal-duration) var(--ease-out);
+  }
+
+  .desk-stage[data-wallet="closed"] { height: 9.75rem; }
+
+  .collage-board {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    isolation: isolate;
+    aspect-ratio: var(--desk-ratio);
+    pointer-events: none;
+    transition: visibility var(--deal-duration);
+  }
+
+  [data-wallet="closed"] .collage-board {
+    visibility: hidden;
+  }
+
+  .collage-piece {
+    --piece-x: var(--x);
+    --piece-y: var(--y);
+    --piece-width: var(--width);
+    position: absolute;
+    top: calc(var(--piece-y) * 1%);
+    left: calc(var(--piece-x) * 1%);
+    width: calc(var(--piece-width) * 1%);
+    z-index: var(--layer);
+    display: block;
+    border-radius: 8px;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .collage-board[data-interactive] .collage-piece {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  [data-wallet="open"] .collage-piece { pointer-events: auto; }
+
+  .collage-piece:focus-visible {
+    z-index: calc(var(--layer) + 1000);
+  }
+
+  .piece-deal {
+    display: block;
+    transition: transform var(--deal-duration) var(--ease-out), opacity 180ms var(--ease-out);
+  }
+
+  [data-wallet="closed"] .piece-deal {
+    opacity: 0;
+    transform: translate(
+      calc((50 - var(--piece-x)) * 1cqi - 50% + var(--fold-x, 0px)),
+      calc(var(--wallet-center) - var(--piece-y) * 1cqi / var(--desk-ratio) - 50% + var(--fold-y, 0px))
+    ) scale(.68);
+  }
+
+  .piece-face {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+    rotate: var(--angle);
+    filter: drop-shadow(0 3px 5px #17192624) drop-shadow(0 8px 9px #17192612);
+    transition: rotate 200ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+
+  :global([data-theme="dark"]) .piece-face {
+    filter: drop-shadow(0 8px 8px #0008);
+  }
+
+  .is-tracking { transition: none; }
+  .collage-board[data-interactive] .is-held { cursor: grabbing; }
+  .is-held .piece-face { rotate: calc(var(--angle) * .6); transform: scale(1.045); }
+
+  .wallet-toggle,
+  .wallet-reset {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--f-mute);
+    translate: -50%;
+  }
+
+  .wallet-toggle {
+    top: var(--wallet-top);
+    width: min(100%, var(--wallet-width));
+    height: var(--wallet-hit-height);
+    transition: transform var(--deal-duration) var(--ease-out);
+  }
+
+  [data-wallet="open"] .wallet-toggle {
+    transform: translateY(calc(var(--desk-height) / 2 - var(--wallet-center)));
+  }
+
+  .wallet-toggle:focus-visible { outline-offset: -2px; }
+
+  .wallet-face {
+    position: absolute;
+    bottom: .5rem;
+    left: 50%;
+    pointer-events: none;
+    transform: translateX(-50%) scale(var(--wallet-scale));
+    transform-origin: center bottom;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .wallet-toggle:active .wallet-face {
+    transform: translateX(-50%) scale(calc(var(--wallet-scale) * .97));
+  }
+
+  .wallet-reset {
+    z-index: 3;
+    top: calc(var(--desk-height) / 2 + var(--reset-offset));
+    width: 44px;
+    height: 44px;
+    place-items: center;
+  }
+
+  .wallet-reset:not([hidden]) { display: grid; }
+
+  .wallet-reset::before {
+    position: absolute;
+    inset: 7px;
+    border-radius: 7px;
+    background: var(--b-med);
+    content: "";
+  }
+
+  .wallet-reset svg { position: relative; }
+
+  .wallet-reset:active::before { background: var(--b-high); }
+
+  .desk-dialog {
+    width: min(calc(100% - 2rem), 22rem);
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--f-high);
+    box-shadow: 0 12px 32px var(--shadow);
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+
+  .desk-dialog::backdrop { background: var(--backdrop); }
+
+  .desk-dialog[data-workspace-open] {
+    width: min(calc(100% - 1.5rem), 36rem);
+  }
+
+  .desk-dialog[data-workspace-open] .desk-details { display: none; }
+
+  @starting-style {
+    .desk-dialog[open] { opacity: 0; transform: scale(.96); }
+  }
+
+  .desk-header {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: .55rem;
+    padding: .35rem .75rem;
+  }
+
+  [data-workspace-open] .desk-header {
+    min-height: 2.75rem;
+    padding-block: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--b-low);
+  }
+
+  .desk-app-icon {
+    display: none;
+    flex: none;
+    border-radius: 24%;
+  }
+
+  [data-workspace-open] .desk-app-icon { display: block; width: 20px; height: 20px; }
+  .desk-header form { margin-left: auto; }
+
+  .desk-header button {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: var(--b-med);
+  }
+
+  [data-workspace-open] .desk-header button {
+    background: transparent;
+    color: var(--f-low);
+  }
+
+  [data-workspace-open] .desk-header button:active { background: var(--b-high); }
+
+  [data-workspace-open] .desk-header button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .desk-object {
+    width: auto;
+    max-width: min(100%, 10rem);
+    height: 8rem;
+    object-fit: contain;
+    margin: .25rem auto .75rem;
+  }
+
+  .desk-header h2 { margin: 0; font-size: .9375rem; font-weight: 600; }
+  .desk-header h2:focus { outline: none; }
+  .desk-details { padding: 0 1.2rem 1.2rem; }
+  .desk-details p { margin: 0; color: var(--f-low); font-size: .9375rem; }
+  .desk-link { display: inline-block; margin-top: .7rem; color: var(--accent); font-size: .875rem; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .collage-piece:not(.is-held):hover .piece-face { transform: translateY(-3px); }
+    .wallet-reset:hover::before { background: var(--b-high); }
+    [data-workspace-open] .desk-header button:hover:not(:active) { background: var(--b-med); }
+  }
+
+  @media (pointer: coarse) {
+    [data-workspace-open] .desk-header button { width: 44px; height: 44px; }
+  }
+
+  @media (max-width: 600px) {
+    .collage {
+      width: calc(100% - 12px);
+      max-width: 20rem;
+      margin-top: 1.75rem;
+    }
+
+  }
+
+  @container (max-width: 420px) {
+    .desk-stage {
+      --desk-ratio: 1.04;
+      --wallet-center: 6.75rem;
+      --wallet-width: min(8rem, 43cqi);
+      --wallet-top: 3.75rem;
+      --wallet-hit-height: 5rem;
+      --wallet-scale: .78;
+      --reset-offset: 2.125rem;
+    }
+    .collage-piece {
+      --piece-x: var(--x-small);
+      --piece-y: var(--y-small);
+      --piece-width: var(--width-small);
+    }
+  }
+
+  @container (max-width: 285px) {
+    .desk-stage {
+      --wallet-center: 6.5rem;
+      --wallet-width: min(7rem, 42cqi);
+      --wallet-hit-height: 4.375rem;
+      --wallet-scale: .68;
+      --reset-offset: 1.75rem;
+    }
+  }
+
+  @media (scripting: none) {
+    .desk-stage[data-wallet="closed"] { height: auto; }
+    [data-wallet="closed"] .collage-board { position: relative; inset: auto; visibility: visible; pointer-events: auto; }
+    [data-wallet="closed"] .piece-deal { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-wallet="closed"] .piece-deal { transform: none; }
+    .wallet-toggle:active .wallet-face { transform: translateX(-50%) scale(var(--wallet-scale)); }
+    .is-held .piece-face,
+    .collage-piece:not(.is-held):hover .piece-face {
+      rotate: var(--angle);
+      transform: none;
+    }
+  }
+</style>

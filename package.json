@@ -38,7 +38,8 @@
     "@fontsource/pirata-one": "^5.3.0",
     "baseline-browser-mapping": "^2.10.20",
     "caniuse-lite": "^1.0.30001788",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "three": "^0.187.0"
   },
   "overrides": {
     "sharp": "0.33.5"

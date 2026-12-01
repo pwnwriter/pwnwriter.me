@@ -1,0 +1,207 @@
+<div class="desk-player" data-desk-player>
+  <div class="deck-device">
+    <span class="deck-speaker" aria-hidden="true"></span>
+    <div class="deck-screen">
+      <div class="deck-track">
+        <strong>HIGHEST IN THE ROOM</strong>
+        <span>Travis Scott</span>
+      </div>
+      <div class="deck-equalizer" aria-hidden="true">
+        {[.14, .24, .38, .52, .72, .49, .66, .9, .57, .39, .54, .33, .44, .28, .19, .29, .17, .12].map((height) => (
+          <i style={`--idle:${height}`}></i>
+        ))}
+      </div>
+    </div>
+    <button type="button" class="deck-playback" aria-label="Play HIGHEST IN THE ROOM" title="Play" hidden>
+      <svg class="deck-play-icon" width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+      <svg class="deck-pause-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12m6-12v12" /></svg>
+    </button>
+  </div>
+  <audio src="/audio/highest-in-the-room.mp3" preload="none" controls aria-label="HIGHEST IN THE ROOM by Travis Scott"></audio>
+  <div class="deck-controls" hidden>
+    <input class="deck-seek" type="range" min="0" max="1" value="0" step=".1" aria-label="Playback position" disabled />
+    <span class="deck-clock" aria-hidden="true">0:00</span>
+  </div>
+  <p class="deck-status" role="status"></p>
+</div>
+
+<script>
+  const deck = document.querySelector<HTMLElement>("[data-desk-player]");
+  if (deck) {
+    const audio = deck.querySelector<HTMLAudioElement>("audio")!;
+    const controls = deck.querySelector<HTMLElement>(".deck-controls")!;
+    const toggle = deck.querySelector<HTMLButtonElement>(".deck-playback")!;
+    const seek = deck.querySelector<HTMLInputElement>(".deck-seek")!;
+    const clock = deck.querySelector<HTMLElement>(".deck-clock")!;
+    const status = deck.querySelector<HTMLElement>(".deck-status")!;
+    const screen = deck.querySelector<HTMLElement>(".deck-screen")!;
+    const bars = [...deck.querySelectorAll<HTMLElement>(".deck-equalizer i")];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let context: AudioContext | undefined;
+    let analyser: AnalyserNode | undefined;
+    let spectrum: Uint8Array<ArrayBuffer> | undefined;
+    let frame = 0, visible = false, pending = false;
+
+    audio.volume = .55;
+    audio.controls = false;
+    controls.hidden = toggle.hidden = false;
+
+    function timeLabel(seconds: number) {
+      const whole = Math.floor(seconds);
+      return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+    }
+
+    function syncTime() {
+      const duration = audio.duration;
+      const loaded = Number.isFinite(duration) && duration > 0;
+      seek.disabled = !loaded;
+      seek.max = String(loaded ? duration : 1);
+      seek.value = String(audio.currentTime);
+      clock.textContent = timeLabel(audio.currentTime);
+      seek.setAttribute("aria-valuetext", loaded ? `${clock.textContent} of ${timeLabel(duration)}` : "0:00");
+    }
+
+    function makeAnalyser() {
+      if (context) return;
+      try {
+        context = new AudioContext();
+        const node = context.createAnalyser();
+        node.fftSize = 1024;
+        node.smoothingTimeConstant = .72;
+        context.createMediaElementSource(audio).connect(node);
+        node.connect(context.destination);
+        analyser = node;
+        spectrum = new Uint8Array(node.frequencyBinCount);
+      } catch {
+        // Native playback still works when Web Audio is unavailable.
+      }
+    }
+
+    function tick() {
+      if (!analyser || !spectrum) return;
+      analyser.getByteFrequencyData(spectrum);
+      bars.forEach((bar, index) => {
+        const low = Math.floor(1.31 ** index);
+        const high = Math.max(low + 1, Math.floor(1.31 ** (index + 1)));
+        let peak = 0;
+        for (let bin = low; bin < high; bin++) peak = Math.max(peak, spectrum![bin]);
+        bar.style.transform = `scaleY(${Math.max(.07, peak / 255)})`;
+      });
+      frame = requestAnimationFrame(tick);
+    }
+
+    function syncPlayback() {
+      const playing = !audio.paused && !audio.ended;
+      const label = playing ? "Pause" : "Play";
+      deck!.toggleAttribute("data-playing", playing);
+      toggle.title = label;
+      toggle.setAttribute("aria-label", `${label} HIGHEST IN THE ROOM`);
+      if (playing && visible && !document.hidden && !reduced.matches && analyser) {
+        if (!frame) frame = requestAnimationFrame(tick);
+      } else {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        for (const bar of bars) bar.style.removeProperty("transform");
+      }
+    }
+
+    toggle.addEventListener("click", async () => {
+      if (!audio.paused) { audio.pause(); return; }
+      if (pending) return;
+      pending = true;
+      status.textContent = "";
+      makeAnalyser();
+      if (context?.state === "suspended") void context.resume().catch(() => {});
+      try { await audio.play(); }
+      catch { status.textContent = "The track could not play."; }
+      finally { pending = false; syncPlayback(); }
+    });
+    seek.addEventListener("input", () => { audio.currentTime = Number(seek.value); syncTime(); });
+    for (const event of ["loadedmetadata", "durationchange", "timeupdate", "seeked"]) {
+      audio.addEventListener(event, syncTime);
+    }
+    for (const event of ["playing", "pause", "ended"]) audio.addEventListener(event, syncPlayback);
+    audio.addEventListener("error", () => { status.textContent = "The track could not load."; syncPlayback(); });
+    document.addEventListener("play", (event) => {
+      if (event.target === audio) document.querySelector<HTMLAudioElement>(".story-audio")?.pause();
+      else if (event.target instanceof HTMLAudioElement && event.target.matches(".story-audio")) audio.pause();
+    }, true);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncPlayback(); }, { threshold: .25 }).observe(screen);
+    reduced.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+    syncTime();
+  }
+</script>
+
+<style>
+  .desk-player {
+    width: min(100%, 20.5rem);
+  }
+  .deck-device {
+    display: grid;
+    min-height: 88px;
+    grid-template-columns: 36px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    border: 4px solid #aaaead;
+    border-radius: 46px;
+    background: linear-gradient(164deg, #555955, #2b2d2b 72%);
+    box-shadow: inset 0 1px 2px #050606c9, 0 1px 1px #faf9f7, 0 12px 19px #15191640;
+  }
+  .deck-speaker {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #131713 0 1px, #777a73 1.1px 1.5px, transparent 1.6px) 0 0 / 5px 5px;
+    mask-image: radial-gradient(#000 62%, transparent 70%);
+  }
+  .deck-screen {
+    display: grid;
+    grid-template-rows: auto 20px;
+    gap: 4px;
+    padding: 6px 7px;
+    border: 1px solid #0e1210;
+    border-radius: 5px;
+    background: #171d1a;
+    box-shadow: inset 0 1px 4px #0008;
+  }
+  .deck-track { display: grid; gap: 2px; }
+  .deck-track strong { color: #e7f3eb; font: 600 .65rem/1.2 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+  .deck-track span { color: #a6b7ad; font: .625rem/1.2 var(--font-sans); }
+  .deck-equalizer { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 2px; }
+  .deck-equalizer i {
+    border-radius: 2px;
+    background: linear-gradient(#a6e8d2, #428d82);
+    opacity: .6;
+    transform: scaleY(var(--idle));
+    transform-origin: center bottom;
+  }
+  [data-playing] .deck-equalizer i { opacity: 1; }
+  .desk-player audio { width: 100%; margin-top: 4px; }
+  .desk-player audio:not([controls]) { display: none; }
+  .deck-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 10px 10px 0; }
+  .deck-playback {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #d0d3d1;
+    border-radius: 50%;
+    background: linear-gradient(150deg, #eef0ee, #9ca19e 62%, #c0c3c0);
+    color: #18201c;
+    box-shadow: inset 0 1px 1px #fff9, 0 1px 3px #0008;
+    touch-action: manipulation;
+  }
+  .deck-pause-icon, [data-playing] .deck-play-icon { display: none; }
+  [data-playing] .deck-pause-icon { display: block; }
+  .deck-seek { width: 100%; min-width: 0; min-height: 34px; margin: 0; accent-color: #418f83; cursor: pointer; }
+  .deck-seek:disabled { opacity: .45; cursor: default; }
+  .deck-clock { min-width: 4ch; color: var(--f-low); text-align: end; font: .75rem/1.25 ui-monospace, Menlo, monospace; }
+  .deck-status { margin: 0; color: var(--f-low); font-size: .75rem; }
+  .deck-status:not(:empty) { padding: 6px 2px 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .deck-playback:hover { background: linear-gradient(150deg, #fafbf9, #b1b6b2 65%, #d4d6d4); }
+  }
+</style>

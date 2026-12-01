@@ -1,6 +1,11 @@
 ---
 import { getCollection } from "astro:content";
-const { tag } = Astro.props;
+interface Props {
+  tag?: string;
+  limit?: number;
+}
+
+const { tag, limit } = Astro.props;
 const posts = (await getCollection("posts"))
   .filter((post) => !tag || post.data.tags.includes(tag))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
@@ -8,24 +13,71 @@ const posts = (await getCollection("posts"))
 
 <ul class="rows">
   {
-    posts.map((post) => (
+    posts.slice(0, limit ?? posts.length).map((post) => (
       <li
         class="post-item"
         data-tags={post.data.tags.join(",")}
         data-search={`${post.data.title} ${post.data.description ?? ""} ${post.body}`.toLowerCase()}
       >
         <a class="row" href={`/notes/${post.slug}`}>
-          <>
+          <span class="post-copy">
             <span class="row-title">{post.data.title}</span>
-            <time class="row-date" datetime={post.data.pubDate.toISOString()}>
-              {post.data.pubDate.toLocaleDateString("en-US", {
-                month: "short",
-                year: "numeric",
-              })}
-            </time>
-          </>
+            {post.data.description && <span class="post-description">{post.data.description}</span>}
+          </span>
+          <time class="row-date" datetime={post.data.pubDate.toISOString()}>
+            {post.data.pubDate.toLocaleDateString("en-US", {
+              month: "short",
+              year: "numeric",
+            })}
+          </time>
         </a>
       </li>
     ))
   }
 </ul>
+
+<style>
+  .row {
+    min-height: 44px;
+    padding: .7rem .5rem;
+    border: 0;
+    border-radius: 6px;
+    transition: background-color 140ms ease, scale 140ms var(--ease-out);
+  }
+
+  .row:active { scale: .988; }
+
+  .post-copy {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: .65rem;
+  }
+
+  .row-title {
+    flex: 0 0 auto;
+    max-width: 100%;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .post-description {
+    overflow: hidden;
+    color: var(--f-low);
+    font-size: .9375rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover { background: var(--b-low); }
+  }
+
+  @media (max-width: 640px) {
+    .post-description { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row:active { scale: none; }
+  }
+</style>

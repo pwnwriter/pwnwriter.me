@@ -10,9 +10,8 @@ const minutes = Math.max(1, Math.ceil(body.split(/\s+/).length / 220));
 
 <Layout title={data.title} description={data.description ?? data.title}
   ><div class="shell writing-layout">
-    <aside class="writing-sidebar"><a class="writing-back" href="/notes">↶ All writings</a>{sections.length>0&&<nav aria-label="Article sections">{sections.map((heading: {slug:string;text:string})=><a class="writing-section" href={`#${heading.slug}`}>{heading.text}</a>)}</nav>}</aside>
+    <aside class="writing-sidebar"><a class="writing-back" href="/notes">← All notes</a>{sections.length>0&&<nav aria-label="Article sections">{sections.map((heading: {slug:string;text:string})=><a class="writing-section" href={`#${heading.slug}`}>{heading.text}</a>)}</nav>}</aside>
     <article class="reading writing-article">
-    {sections.length>0&&<details class="writing-mobile-contents"><summary>On this page</summary><nav aria-label="Article sections on mobile">{sections.map((heading: {slug:string;text:string})=><a class="writing-section" href={`#${heading.slug}`}>{heading.text}</a>)}</nav></details>}
     <header
       class="reading-head"
     >
@@ -23,6 +22,7 @@ const minutes = Math.max(1, Math.ceil(body.split(/\s+/).length / 220));
               month: "long",
               day: "numeric",
               year: "numeric",
+              timeZone: "UTC",
             })
           }</time
         ><span>/ {minutes} min read</span>
@@ -34,8 +34,14 @@ const minutes = Math.max(1, Math.ceil(body.split(/\s+/).length / 220));
             <a href={`/notes/tags/${tag}`}>#{tag}</a>
           ))
         }
-      </div>{data.cover && <Image src={data.cover.src} alt={data.cover.alt} />}
-    </header><div class="prose"><slot /></div>{
+      </div>{
+        data.cover && (
+          <figure class="reading-cover"><Image src={data.cover.src} alt={data.cover.alt} /></figure>
+        )
+      }
+    </header>
+    {sections.length>0&&<details class="writing-mobile-contents"><summary>On this page</summary><nav aria-label="Article sections on mobile">{sections.map((heading: {slug:string;text:string})=><a class="writing-section" href={`#${heading.slug}`}>{heading.text}</a>)}</nav></details>}
+    <div class="prose"><slot /></div>{
       data.links?.length > 0 && (
         <aside class="references">
           <h2>Further reading</h2>
@@ -52,6 +58,7 @@ const minutes = Math.max(1, Math.ceil(body.split(/\s+/).length / 220));
           month: "long",
           day: "numeric",
           year: "numeric",
+          timeZone: "UTC",
         })
       }
     </p>
@@ -70,10 +77,111 @@ if(sectionHeadings.length){
 }
 </script>
 <style>
-.writing-layout{display:grid;grid-template-columns:170px minmax(0,640px);gap:75px;max-width:1000px;align-items:start;}.writing-sidebar{position:sticky;top:75px;padding-top:10px;}.writing-back{display:inline-block;font:13px/1.5 var(--font-sans);color:var(--f-mute);text-decoration:none;margin-bottom:28px;}.writing-back:hover{color:var(--f-high);}.writing-sidebar nav{display:flex;flex-direction:column;gap:12px;}.writing-section{font:14px/1.5 var(--font-sans);color:#85858c;text-decoration:none;transition:color .16s;}.writing-section:hover,.writing-section[aria-current="location"]{color:var(--f-high);}.writing-section:focus-visible{outline:2px solid #8293af;outline-offset:4px;border-radius:3px;}.writing-article{width:100%;min-width:0;margin:0;padding:0;max-width:640px;}.writing-article .reading-head{margin:0 0 45px;}.writing-article .reading-head h1{font-family:var(--font-sans);font-weight:500;font-size:clamp(29px,3.6vw,39px);letter-spacing:-.035em;line-height:1.2;margin:17px 0;}.writing-article .page-lede{font-size:18px;line-height:1.6;}.writing-mobile-contents{display:none;}
-@media(max-width:900px){.writing-layout{grid-template-columns:140px minmax(0,1fr);gap:35px;}.writing-section{font-size:13px;}}
-@media(max-width:680px){.writing-layout{display:block;max-width:640px;}.writing-sidebar{position:static;padding:0;}.writing-sidebar>nav{display:none;}.writing-back{margin-bottom:24px;}.writing-mobile-contents{display:block;margin:0 0 27px;font:12px/1.6 var(--font-sans);color:var(--f-mute);}.writing-mobile-contents summary{cursor:pointer;width:fit-content;}.writing-mobile-contents nav{display:flex;flex-direction:column;gap:10px;padding:16px 0 0;}.writing-article .reading-head{margin-bottom:32px;}}
+  .writing-layout {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 640px);
+    max-width: 1000px;
+    align-items: start;
+    gap: 75px;
+  }
+
+  .writing-sidebar {
+    position: sticky;
+    top: calc(76px + env(safe-area-inset-top));
+    padding-top: 10px;
+  }
+
+  .writing-back {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: var(--f-mute);
+    font: .8125rem/1.5 var(--font-sans);
+    text-decoration: none;
+  }
+
+  .writing-sidebar nav,
+  .writing-mobile-contents nav { display: flex; flex-direction: column; gap: 11px; }
+
+  .writing-section {
+    color: var(--f-mute);
+    font: .875rem/1.45 var(--font-sans);
+    text-decoration: none;
+  }
+
+  .writing-back:hover,
+  .writing-section:hover,
+  .writing-section[aria-current="location"] { color: var(--f-high); }
+
+  .writing-article { width: 100%; min-width: 0; max-width: 640px; margin: 0; padding: 0; }
+  .writing-article .reading-head { margin: 0 0 2rem; }
+
+  .writing-article .reading-head .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .55rem;
+    margin: 0;
+    color: var(--f-mute);
+    font: 500 .8125rem/1.45 var(--font-sans);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .writing-article .reading-head h1 {
+    margin: .75rem 0 1rem;
+    font: 600 2.375rem/1.17 var(--font-sans);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .writing-article .page-lede { font-size: 1.125rem; line-height: 1.6; }
+  .writing-article .reading-tags { gap: .35rem .75rem; font: .8125rem/1.5 var(--font-sans); }
+  .reading-cover { margin: 1.25rem 0 0; }
+
+  .reading-cover :global(img) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 38rem;
+    max-height: min(38rem, 64svh);
+    margin-inline: auto;
+    border-radius: 7px;
+    object-fit: contain;
+  }
+
+  .reading-cover :global(.story-image-trigger) {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    border-radius: 7px;
+  }
+
+  .writing-mobile-contents { display: none; }
+
+  @media (max-width: 900px) {
+    .writing-layout { grid-template-columns: 140px minmax(0, 1fr); gap: 35px; }
+    .writing-section { font-size: .8125rem; }
+  }
+
+  @media (max-width: 680px) {
+    .writing-layout { display: block; max-width: 640px; }
+    .writing-sidebar { position: static; padding: 0; }
+    .writing-sidebar > nav { display: none; }
+    .writing-back { margin-bottom: 1rem; }
+    .writing-article .reading-head { margin-bottom: 1rem; }
+    .writing-article .reading-head h1 { font-size: 1.75rem; }
+    .writing-mobile-contents { display: block; color: var(--f-mute); font: .875rem/1.5 var(--font-sans); }
+    .writing-mobile-contents summary { width: fit-content; padding-block: 10px; cursor: pointer; }
+    .writing-mobile-contents nav { padding: .25rem 0 .75rem; }
+  }
 </style>
 <style is:global>
-.writing-article .prose{font-size:18px;line-height:1.85;color:var(--f-high);}.writing-article .prose :is(h2,h3){scroll-margin-top:60px;}.writing-article .prose h2{font-size:24px;font-weight:500;}.writing-article .prose h3{font-size:20px;font-weight:500;}.writing-article .prose p{margin:1.35em 0;}@media(max-width:680px){.writing-article .prose{font-size:17px;line-height:1.8;}}
+  .writing-article .prose { color: var(--f-high); font-size: 18px; line-height: 1.85; }
+  .writing-article .prose :is(h2, h3) { scroll-margin-top: 12px; }
+  .writing-article .prose h2 { font-size: 24px; font-weight: 500; }
+  .writing-article .prose h3 { font-size: 20px; font-weight: 500; }
+  .writing-article .prose p { margin: 1.35em 0; }
+  @media (max-width: 680px) {
+    .writing-article .prose { font-size: 17px; line-height: 1.8; }
+  }
 </style>

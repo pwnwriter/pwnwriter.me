@@ -1,12 +1,11 @@
 ---
+import ContactToolbar from "~/components/ContactToolbar.astro";
+import DeskShowcase from "~/components/DeskShowcase.astro";
 import InlineBadge from "~/components/InlineBadge.astro";
-import { projects } from "~/data/projects";
-import ProjectPreview from "~/components/ProjectPreview.astro";
 import NameCard from "~/components/NameCard.astro";
+import PostList from "~/components/post-list.astro";
+import ProjectPreview from "~/components/ProjectPreview.astro";
 import Layout from "~/layouts/Layout.astro";
-import { Image } from "astro:assets";
-import sf from "~/assets/sf-golden-gate.jpg";
-
 ---
 
 <Layout
@@ -14,90 +13,158 @@ import sf from "~/assets/sf-golden-gate.jpg";
   description="Nabeen, 22, a security researcher and interface builder based in Maryland, USA."
 >
   <div class="shell home-shell">
-    <section class="hero">
-      <div class="identity">
-        <figure class="portrait"><Image src={sf} alt="Nabeen at the Golden Gate Bridge at dusk" widths={[200,700]} sizes="48px" loading="eager" data-personal-stories data-story-src={sf.src} /><figcaption class="sr-only">San Francisco / OpenAI DevDay</figcaption></figure>
-        <div class="identity-label"><span class="identity-role">Hacker <span class="role-plus">+</span> Builder</span><span class="identity-location">📍 MD</span></div>
-      </div>
-      <div class="hero-copy">
-        <h1 class="sr-only">Nabeen, security research and interfaces</h1>
-        <p class="hello">Hi, I’m <NameCard name="Nabin" />, 22. I do security research and build interfaces.</p>
-        <p class="intro">I wrote my first <code class="hello-world">hello world</code> at 14.</p>
-        <p class="intro journey">I got into Linux and Unix, worked on <ProjectPreview name="Metis Linux" href="https://github.com/metis-os" image="/projects/metis/cover.png" logo="/images/logos/metis.webp" />, and built a window manager called <ProjectPreview name="ewm" href="https://github.com/pwnwriter/ewm" image="/images/previews/ewm.webp" logo="/images/logos/ewm.webp" />. Then I found <InlineBadge name="Nix" href="https://github.com/pwnwriter/infra" logo="/images/logos/nix.svg" />. Along the way, I spent two years in DevOps at <InlineBadge name="Nest Nepal" href="https://nestnepal.com" logo="/images/logos/nest-nepal.webp" />.</p>
+    <div class="home-content">
+      <aside class="identity" aria-label="Profile">
+        <span class="identity-role">Hacker + Builder</span>
+        <span class="identity-location">Maryland, USA</span>
+      </aside>
 
-        <p class="intro recents">These days, I’m building <ProjectPreview name="wosa.study" href="https://wosa.study" image="/images/previews/wosa.jpg" logo="/images/previews/wosa-logo.svg" origin="Inspired by my nephews, who kept uploading photos to ChatGPT for help." /> and <ProjectPreview name="whoami.cards" href="https://whoami.cards" image="/images/previews/whoami.jpg" logo="/images/previews/whoami-logo.svg" origin="Started at OpenAI DevDay as a GitHub card for Apple Wallet. A few cofounders nudged me to bring other socials along." />. Both started with a simple idea I wanted to try.</p>
-        <p class="whoami-contact">Have a look at my <a class="work-text-link" href="/work">work</a>, or say hi in my guestbook at <ProjectPreview name="whoami.cards" href="https://whoami.cards/pwnwriter#guestbook" image="/images/previews/whoami-pwnwriter.png" logo="/images/previews/whoami-logo.svg" whoami />.</p>
-      </div>
-    </section>
-    <section class="featured-work" aria-label="Featured projects">
-      <div class="featured-heading"><span>Selected work</span></div>
-      <div class="featured-track" tabindex="0" role="region" aria-label="Featured project videos">
-        {projects.filter(project=>["whoami-cards","wosa-study"].includes(project.slug)).map(project=>{const media=project.cover;return <article data-no-story>
-          {media?.kind==="video" && <video controls playsinline preload="none" poster={media.poster} aria-label={`${project.name} film`}><source src={media.src} type="video/mp4" /></video>}
-          <a class="featured-title" href={`/work#${project.slug}`}>{project.name}</a>
-        </article>;})}
-        <article class="more-projects">
-          <a class="more-projects-card" href="/work" aria-label="View all projects">
-            <span class="project-collage" aria-hidden="true">
-              <img src="/projects/tes-chat/cover.png" alt="" loading="lazy" data-no-story />
-              <img src="/projects/haylxon/cover.png" alt="" loading="lazy" data-no-story />
-              <img src="/projects/metis/cover.png" alt="" loading="lazy" data-no-story />
-              <img src="/projects/hysp/cover.png" alt="" loading="lazy" data-no-story />
-            </span><span class="more-projects-label">View more</span>
-          </a>
-        </article>
-      </div>
-    </section>
-  </div></Layout
->
+      <section class="bio" aria-labelledby="intro-title">
+        <h1 id="intro-title">Hi, I'm <NameCard name="Nabin" />.</h1>
+        <p>
+          I'm 22. I do security research and build interfaces. I wrote my first
+          <code>hello world</code> at 14.
+        </p>
+        <p>
+          I got into Linux and Unix, worked on
+          <ProjectPreview name="Metis Linux" href="https://github.com/metis-os" image="/projects/metis/cover.png" logo="/images/logos/metis.webp" />,
+          and built a window manager called
+          <ProjectPreview name="ewm" href="https://github.com/pwnwriter/ewm" image="/images/previews/ewm.webp" logo="/images/logos/ewm.webp" />.
+          Then I found
+          <InlineBadge name="Nix" href="https://github.com/pwnwriter/infra" logo="/images/logos/nix.svg" />.
+          Along the way, I spent two years in DevOps at
+          <InlineBadge name="Nest Nepal" href="https://nestnepal.com" logo="/images/logos/nest-nepal.webp" />.
+        </p>
+        <p>
+          These days, I'm building
+          <ProjectPreview name="wosa.study" href="https://wosa.study" image="/images/previews/wosa.jpg" logo="/images/previews/wosa-logo.svg" origin="Inspired by my nephews, who kept uploading photos to ChatGPT for help." />
+          and
+          <ProjectPreview name="whoami.cards" href="https://whoami.cards" image="/images/previews/whoami.jpg" logo="/images/previews/whoami-logo.svg" origin="Started at OpenAI DevDay as a GitHub card for Apple Wallet. A few cofounders nudged me to bring other socials along." />.
+          Both started with a simple idea I wanted to try.
+        </p>
+        <p>
+          Have a look at my <a class="work-link" href="/work">work</a>.
+        </p>
+
+        <ContactToolbar />
+      </section>
+    </div>
+
+    <DeskShowcase />
+
+    <div class="home-content">
+      <section class="home-writing" aria-labelledby="writing-title">
+        <header>
+          <h2 id="writing-title">Recent writing</h2>
+          <a href="/notes">All notes</a>
+        </header>
+        <PostList limit={4} />
+      </section>
+    </div>
+  </div>
+</Layout>
+
 <style>
-  @font-face {font-family:Caveat;src:url('/fonts/Caveat-Variable.ttf') format('truetype');font-weight:400 700;font-display:swap;}
-  .home-shell {max-width:600px;}
-  .hero {max-width:540px;padding:0 0 6px;}
-  .identity {display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:28px;}
-  .portrait {width:60px;margin:0;border:2px solid #b6b8c0;border-radius:18px;padding:4px;background:var(--surface);flex:none;}
-  .portrait img {width:48px;height:48px;object-fit:cover;object-position:20% 72%;border-radius:14px;cursor:pointer;}
-  .identity-label {display:flex;flex-direction:column;font-size:13px;line-height:1.6;color:var(--f-mute);}
-  .identity-role{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.5;color:#85858c;}
-  .identity-role .role-plus{color:#ed766b;font-size:15px;font-weight:700;}
-  .identity-label .identity-location{font-size:11px;margin-top:3px;}
-  .hero-copy .hello,.intro {font-size:clamp(19px,1.8vw,21px);font-weight:400;line-height:1.65;letter-spacing:-.018em;color:#777981;margin:0 0 18px;}
-  .hero-copy .hello {margin-bottom:18px;}
-  .hello-world{font: .8em/1.4 var(--font-mono);color:#65758c;background:#e8ebf2;border-radius:5px;padding:2px 5px;}
-  .journey{line-height:1.75;}
-  .work-text-link{color:inherit;text-decoration:underline;text-decoration-color:#bec3ce;text-underline-offset:4px;}
-  .name {text-decoration:underline dotted #b8bac3;text-underline-offset:7px;}
-  .handwritten {font-family:Caveat,cursive;font-size:1.15em;font-weight:600;color:#5f788d;display:inline-block;transform:rotate(-2deg);white-space:nowrap;margin:0 .1em;}
-  .intro strong,.intro .inline-work {font-weight:500;color:var(--f-high);text-decoration:none;}
-  .inline-icon {width:.85em;height:.85em;display:inline-block;vertical-align:-.08em;margin-left:.1em;color:#818a88;transition:transform .2s;}
-  .cursor-icon {color:#78859d;}
-  .inline-work:hover .cursor-icon {transform:translate(2px,-2px);}
-  .contact {display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;font:400 clamp(17px,1.6vw,19px)/1.6 var(--font-sans);color:#777981;margin-top:28px;}
-  .whoami-contact{margin:28px 0 0;font:400 clamp(17px,1.6vw,19px)/1.9 var(--font-sans);letter-spacing:-.018em;color:#777981;}.guestbook-link{color:inherit;text-decoration:underline;text-decoration-color:#b8bbc7;text-underline-offset:4px;}.guestbook-link:hover{color:#594d6d;}
-  .contact a {text-decoration-color:#b7b9c1;}
-  .contact details {position:relative;}
-  .contact summary {list-style:none;padding:0 11px;background:#e6e6eb;border-radius:12px;}
-  .contact summary::-webkit-details-marker {display:none;}
-  .social-menu {position:absolute;top:calc(100% + 8px);left:0;min-width:170px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 30px #22223912;z-index:4;font:14px/1.5 var(--font-sans);}
-  .social-menu a {display:block;padding:10px;text-decoration:none;border-radius:7px;}
-  .social-menu a:hover {background:var(--b-med);}
-  @media(max-width:640px){.identity{margin-bottom:32px;}.hero-copy .hello,.intro{margin-bottom:18px;line-height:1.65;}.contact{margin-top:28px;}}
-  .featured-work{margin-top:52px;max-width:none;}
-  .featured-heading{max-width:540px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font:10px var(--font-mono);color:var(--f-mute);}
-  .featured-heading a{color:inherit;text-decoration:none;}.featured-heading a:hover{color:var(--f-high);}
-  .featured-track{--featured-inset:max(32px,calc((100vw - 600px)/2));display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,min(78vw,380px)) 160px;grid-auto-columns:min(78vw,380px);gap:20px;width:100vw;margin-left:calc(-1 * var(--featured-inset));box-sizing:border-box;padding:2px var(--featured-inset) 18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--featured-inset);overscroll-behavior-x:contain;scrollbar-width:none;}
-  .featured-track::-webkit-scrollbar{display:none;}
-  @media(max-width:640px){.featured-track{--featured-inset:18px;gap:18px;}}
+  .home-shell {
+    --copy-width: 38rem;
+  }
 
-  .featured-track article{min-width:0;scroll-snap-align:start;}
-  .featured-track video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:22px;background:#e9eaf0;border:1px solid #e0e1e8;}
-  .featured-title{display:inline-block;margin-top:10px;font:500 14px var(--font-sans);color:var(--f-high);text-decoration:none;}.featured-title:hover{color:#627d91;}
-  .more-projects{align-self:center;padding-bottom:27px;}
-  .more-projects-card{position:relative;display:block;width:160px;height:130px;overflow:hidden;border:1px solid #dfe1e8;border-radius:16px;background:#e9ebf1;text-decoration:none;box-shadow:0 3px 12px #25273808;}
-  .project-collage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;width:100%;height:100%;padding:5px;box-sizing:border-box;transform:rotate(-5deg) scale(1.12);transition:transform .25s;}
-  .project-collage img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;border-radius:5px;}
-  .more-projects-label{position:absolute;inset:auto 0 0;padding:22px 8px 10px;background:linear-gradient(transparent,#f4f4f8f5 55%);color:#454b5c;text-align:center;font:500 12px var(--font-sans);}
-  .more-projects-card:hover .project-collage{transform:rotate(-2deg) scale(1.16);}
-  @media(prefers-reduced-motion:reduce){.project-collage{transition:none;}}
-  .more-projects-card:focus-visible{outline:2px solid #8293af;outline-offset:3px;}
+  .home-content {
+    position: relative;
+    width: min(100%, var(--copy-width));
+    margin-inline: auto;
+  }
+
+  .identity {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .7rem;
+    align-items: baseline;
+    margin-bottom: 1.5rem;
+    color: var(--f-mute);
+    font-size: .875rem;
+  }
+
+  .identity-role {
+    color: var(--f-low);
+    font-weight: 600;
+  }
+
+  .bio h1 {
+    margin: 0 0 1.15rem;
+    color: var(--f-high);
+    font: 550 1.875rem/1.2 var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .bio p {
+    margin: 0 0 1.15rem;
+    color: var(--f-low);
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  .bio code {
+    padding: .1em .35em;
+    border-radius: 4px;
+    background: var(--b-med);
+    color: var(--f-high);
+    font: .8em var(--font-mono);
+  }
+
+  .work-link {
+    color: var(--f-high);
+    text-decoration-color: var(--f-mute);
+  }
+
+  .home-writing {
+    margin-top: 2.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .home-writing header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+  }
+
+  .home-writing h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .home-writing header a {
+    color: var(--f-low);
+    font-size: .875rem;
+  }
+
+  .home-writing :global(.row) {
+    padding-block: .65rem;
+  }
+
+  @media (min-width: 1024px) {
+    .identity {
+      position: absolute;
+      top: .25rem;
+      right: calc(100% + 3rem);
+      width: 8rem;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+  }
+
+  @media (max-width: 640px) {
+    .bio h1 {
+      font-size: 1.625rem;
+    }
+
+    .bio p {
+      font-size: 1.0625rem;
+    }
+  }
 </style>
