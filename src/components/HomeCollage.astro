@@ -1,6 +1,5 @@
 ---
 import DeskWallet from "~/components/DeskWallet.astro";
-import DeskWorkspace from "~/components/DeskWorkspace.astro";
 
 const { embedded = false } = Astro.props;
 
@@ -10,24 +9,27 @@ type DeskObject = {
   wide: Placement;
   narrow: Placement;
   angle: number;
-} & (
-  | { asset: string; size: [width: number, height: number]; cutout?: "chromatic" }
-  | { asset?: never; size?: never }
-);
+  asset: string;
+  size: [width: number, height: number];
+  treatment?: "chromatic" | "rex-screenshot";
+};
 
 const objects: DeskObject[] = [
   {
     name: "Nix",
     asset: "/images/desk/nix-board.webp",
     size: [466, 361],
-    wide: [11, 17, 20],
+    wide: [9, 11, 19],
     narrow: [4, 11, 25],
     angle: -8,
   },
   {
     name: "Rex workspace",
-    wide: [37.5, 4, 25],
-    narrow: [33, 3.5, 34],
+    asset: "/images/desk/rex-workspace.webp",
+    size: [900, 585],
+    treatment: "rex-screenshot",
+    wide: [34, 3, 31],
+    narrow: [30.5, 2.5, 39],
     angle: -2,
   },
   {
@@ -50,16 +52,32 @@ const objects: DeskObject[] = [
     name: "Apple AirPods",
     asset: "/images/desk/airpods.webp",
     size: [360, 240],
-    wide: [9.5, 60, 18],
+    wide: [8, 43, 17],
     narrow: [3, 36, 25],
     angle: -8,
+  },
+  {
+    name: "MacBook Air",
+    asset: "/images/desk/macbook-air.webp",
+    size: [400, 303],
+    wide: [7, 69, 19],
+    narrow: [5, 60, 25],
+    angle: -7,
+  },
+  {
+    name: "Mac mini",
+    asset: "/images/desk/mac-mini.webp",
+    size: [360, 197],
+    wide: [61, 65, 14],
+    narrow: [60, 66, 16.5],
+    angle: 6,
   },
   {
     name: "Rust",
     asset: "/images/desk/rust-gear.webp",
     size: [454, 451],
-    wide: [44.5, 81.5, 10],
-    narrow: [34.5, 82, 15],
+    wide: [44, 81, 9.5],
+    narrow: [36, 84, 13],
     angle: -9,
   },
   {
@@ -67,7 +85,7 @@ const objects: DeskObject[] = [
     asset: "/images/logos/nix.svg",
     size: [535, 535],
     wide: [28, 77, 9.5],
-    narrow: [11.5, 65, 15],
+    narrow: [13, 84, 13],
     angle: -8,
   },
   {
@@ -75,14 +93,14 @@ const objects: DeskObject[] = [
     asset: "/images/logos/zig.svg",
     size: [154, 140],
     wide: [62, 81, 9.5],
-    narrow: [55, 82, 15],
+    narrow: [57, 85, 14],
     angle: 9,
   },
   {
     name: "ModRetro Chromatic",
     asset: "/images/desk/modretro-chromatic.webp",
     size: [382, 424],
-    cutout: "chromatic",
+    treatment: "chromatic",
     wide: [76, 64, 10],
     narrow: [78, 59, 15],
     angle: 7,
@@ -100,36 +118,29 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
       <span class="wallet-face"><DeskWallet /></span>
     </button>
     <div id="desk-objects" class="collage-board" role="group" aria-label="Desk collection" aria-describedby="collage-help">
-      {objects.map((object, index) => {
-        const src = object.asset;
-        return (
-          <span
-            class="collage-piece"
-            role="img"
-            aria-label={object.name}
-            data-no-story
-            style={`${placement(object.wide)};${placement(object.narrow, "-small")};--angle:${object.angle}deg;--layer:${index + 1}`}
-          >
-            <span class="piece-deal">
-              {src ? (
-                <span class:list={["piece-face", object.cutout]}>
-                  <img
-                    src={src}
-                    alt=""
-                    width={object.size?.[0]}
-                    height={object.size?.[1]}
-                    draggable="false"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </span>
-              ) : (
-                <span class="piece-face"><DeskWorkspace /></span>
-              )}
+      {objects.map((object, index) => (
+        <span
+          class="collage-piece"
+          role="img"
+          aria-label={object.name}
+          data-no-story
+          style={`${placement(object.wide)};${placement(object.narrow, "-small")};--angle:${object.angle}deg;--layer:${index + 1}`}
+        >
+          <span class="piece-deal">
+            <span class:list={["piece-face", object.treatment]}>
+              <img
+                src={object.asset}
+                alt=""
+                width={object.size[0]}
+                height={object.size[1]}
+                draggable="false"
+                loading="lazy"
+                decoding="async"
+              />
             </span>
           </span>
-        );
-      })}
+        </span>
+      ))}
     </div>
     <button class="wallet-reset" type="button" aria-label="Reset and close desk wallet" title="Reset and close desk wallet" hidden>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -411,6 +422,8 @@ const placement = ([x, y, width]: Placement, suffix = "") =>
     width: 100%;
     height: auto;
   }
+
+  .rex-screenshot > img { border-radius: 6px; }
 
   /* Frame the handheld without displaying the screenshot's checkerboard. */
   .chromatic {
